@@ -1,0 +1,55 @@
+# Deploys the Python AI service to Fly.io.
+#
+# flyctl runs here rather than on a developer machine, which keeps the deploy
+# reproducible and means nobody needs the binary installed locally. Builds use
+# --remote-only, so Fly's builders do the Docker work and the runner needs no
+# Docker daemon.
+#
+# Requires one repository secret: FLY_API_TOKEN
+#   Fly dashboard -> Account -> Access tokens -> create one
+#   GitHub -> Settings -> Secrets and variables -> Actions -> New repository secret
+#
+# The service's own configuration (DATABASE_URL, ANTHROPIC_API_KEY,
+# AI_SERVICE_TOKEN, NEXTJS_ORIGIN) lives in Fly secrets, set once from the Fly
+# dashboard. They are deliberately not GitHub secrets: nothing here needs to
+# read them, and copying credentials between systems multiplies the places
+# they can leak from.
+
+name: Deploy AI service
+
+on:
+  push:
+    branches: [main]
+    # Only when the service or this workflow changes. The Next.js app deploys
+    # separately through Vercel.
+    paths:
+      - "ai/**"
+      - ".github/workflows/deploy-ai.yml"
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    name: fly deploy
+    runs-on: ubuntu-latest
+    concurrency:
+      # One deploy at a time; a second push should queue rather than race.
+      group: deploy-ai
+      cancel-in-progress: false
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+
+      # Creating the app is a one-off, but making it idempotent means the
+      # first run works without anyone having to do a manual step first.
+      - name: Create the app if it does not exist
+        run: flyctl apps create suppliq-ai || echo "App already exists, continuing."
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+
+      - name: Deploy
+        working-directory: ai
+        run: flyctl deploy --remote-only
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
