@@ -24,7 +24,8 @@
     "db:seed-prod:vercel": "tsx scripts/seed-prod.ts --prod",
     "db:push-prod": "tsx scripts/push-prod.ts",
     "db:shift-dates": "tsx scripts/shift-dates.ts",
-    "db:fix-negative-sales": "tsx scripts/fix-negative-sales.ts"
+    "db:fix-negative-sales": "tsx scripts/fix-negative-sales.ts",
+    "db:deactivate-empty-orgs": "tsx scripts/deactivate-empty-orgs.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.1",
