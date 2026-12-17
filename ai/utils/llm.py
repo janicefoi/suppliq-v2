@@ -1,4 +1,4 @@
-﻿"""
+"""
 Anthropic Claude client - the intelligence layer of SUPPLIQ AI.
 
 Claude is used for:
@@ -23,6 +23,23 @@ def get_client() -> anthropic.AsyncAnthropic:
     if _client is None:
         _client = anthropic.AsyncAnthropic(api_key=settings.anthropic_api_key)
     return _client
+
+
+def _text_of(message) -> str:
+    """
+    Returns the response's text, ignoring any non-text content blocks.
+
+    Indexing content[0] was safe while the model did not think: the first
+    block was always the text. Claude Opus 5 runs adaptive thinking by
+    default, so a thinking block can come first, and on this model its
+    display defaults to "omitted", meaning it arrives with empty text.
+    Reading content[0].text would then silently return "" (or raise, on a
+    block type that has no .text at all).
+    """
+    for block in message.content:
+        if getattr(block, "type", None) == "text":
+            return block.text
+    return ""
 
 
 def is_configured() -> bool:
@@ -55,11 +72,12 @@ Only return valid JSON, nothing else."""
 
     message = await client.messages.create(
         model=settings.claude_model,
-        max_tokens=512,
+        max_tokens=2000,
+        output_config={"effort": "low"},
         messages=[{"role": "user", "content": prompt}],
     )
     import json
-    return json.loads(message.content[0].text)
+    return json.loads(_text_of(message))
 
 
 async def generate_reorder_reasoning(
@@ -91,10 +109,11 @@ Be specific with numbers. Use {currency} for any monetary values. Be direct. No 
 
     message = await client.messages.create(
         model=settings.claude_model,
-        max_tokens=200,
+        max_tokens=1000,
+        output_config={"effort": "low"},
         messages=[{"role": "user", "content": prompt}],
     )
-    return message.content[0].text.strip()
+    return _text_of(message).strip()
 
 
 async def score_supplier(
@@ -125,10 +144,11 @@ Use {currency} for any monetary values. Be specific and data-driven."""
 
     message = await client.messages.create(
         model=settings.claude_model,
-        max_tokens=250,
+        max_tokens=1200,
+        output_config={"effort": "low"},
         messages=[{"role": "user", "content": prompt}],
     )
-    return message.content[0].text.strip()
+    return _text_of(message).strip()
 
 
 async def explain_anomaly(
@@ -160,10 +180,11 @@ Use {currency} for monetary values. Be specific with the numbers from Data."""
         import json
         message = await client.messages.create(
             model=settings.claude_model,
-            max_tokens=200,
+            max_tokens=1000,
+            output_config={"effort": "low"},
             messages=[{"role": "user", "content": prompt}],
         )
-        text = message.content[0].text.strip()
+        text = _text_of(message).strip()
         # strip markdown code fences if Claude adds them
         if text.startswith("```"):
             text = text.split("```")[1].lstrip("json").strip()
@@ -243,10 +264,11 @@ Output only the 4 paragraphs and the RECOMMENDATION: line. Nothing else."""
 
     message = await client.messages.create(
         model=settings.claude_model,
-        max_tokens=600,
+        max_tokens=2500,
+        output_config={"effort": "low"},
         messages=[{"role": "user", "content": prompt}],
     )
-    raw = message.content[0].text.strip()
+    raw = _text_of(message).strip()
 
     # Split prose from the structured recommendation line
     lines = raw.splitlines()
@@ -295,7 +317,8 @@ Use {currency} for all monetary values. Be direct, specific, and data-driven. 3 
 
     message = await client.messages.create(
         model=settings.claude_model,
-        max_tokens=250,
+        max_tokens=1200,
+        output_config={"effort": "low"},
         messages=[{"role": "user", "content": prompt}],
     )
-    return message.content[0].text.strip()
+    return _text_of(message).strip()
