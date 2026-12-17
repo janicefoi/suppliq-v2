@@ -4,11 +4,18 @@
 # through iad1, so putting the service anywhere else adds a transatlantic hop
 # to every database query and every call from the Next.js app.
 #
-# Cost: a shared-cpu-1x/512MB machine running continuously is about $3.69 a
-# month, which sits inside Fly's $5 monthly usage allowance. Running always-on
-# rather than scaling to zero therefore costs nothing extra here, and avoids
-# cold starts entirely, which matters because the Next.js client aborts at 25
-# seconds.
+# Cost: this scales to zero, so an idle machine costs nothing. A visit wakes
+# it for a few seconds; at demo traffic that is fractions of a cent a month,
+# which the $1 welcome credit covers for a very long time.
+#
+# Deliberately NOT always-on. Always-on is about $3.69/month, which Fly's $5
+# monthly allowance would cover, but that allowance requires a card on file
+# and Fly documents no hard spending cap ("a spend alert only warns you ...
+# it doesn't cap your bill"). With no card there is nothing to charge, so the
+# worst case is the service stopping rather than an unexpected bill.
+#
+# The trade is a cold start, which Fly documents as "about 2 seconds or more".
+# That sits well inside the 25 second client timeout.
 
 app = "suppliq-ai"
 primary_region = "iad"
@@ -19,24 +26,17 @@ primary_region = "iad"
   internal_port = 8080
   force_https = true
 
-  # Kept warm on purpose. auto_stop would save nothing (the machine is already
-  # inside the free allowance) and would add a cold start to the first visit,
-  # which for a demo opened a few times a month means almost every visit.
-  auto_stop_machines = "off"
+  # Stops when idle, starts on the next request. This is what keeps the cost
+  # inside the welcome credit without a payment method.
+  auto_stop_machines = "stop"
   auto_start_machines = true
-  min_machines_running = 1
+  min_machines_running = 0
 
 [[vm]]
   size = "shared-cpu-1x"
   memory = "512mb"
 
-# /health returns 200 whenever the process is up, reporting database and Claude
-# status in the body rather than the status code. So this restarts the machine
-# only when the app is genuinely dead, not when a dependency is briefly
-# unreachable.
-[[http_service.checks]]
-  grace_period = "20s"
-  interval = "30s"
-  method = "GET"
-  timeout = "5s"
-  path = "/health"
+# No periodic health check: polling /health every 30s would wake the machine
+# continuously and defeat scaling to zero. Fly still restarts a machine whose
+# process dies, and /health remains available for manual checks and for the
+# frontend's own availability probe.
