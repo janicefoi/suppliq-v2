@@ -14,7 +14,7 @@ class Settings(BaseSettings):
 
     # ── Anthropic ─────────────────────────────────────────────────────────
     anthropic_api_key: str
-    claude_model: str = "claude-opus-4-8"  # model used for analysis
+    claude_model: str = "claude-opus-5"  # model used for analysis
 
     # ── Service boundary ──────────────────────────────────────────────────
     # Shared secret the Next.js app must send on every data request. Must match

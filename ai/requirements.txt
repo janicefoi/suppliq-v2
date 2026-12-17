@@ -8,7 +8,10 @@ pydantic-settings
 asyncpg
 
 # ── Anthropic (Claude) ────────────────────────────────────────────────────
-anthropic
+# Pinned below 1.0: the code uses the 0.x client surface, and output_config
+# (which pins thinking effort) needs >= 0.109. An unpinned major would let a
+# deploy jump to 1.x and break at runtime, not at install.
+anthropic>=0.109.2,<1.0
 
 # ── HTTP client (news feeds, market APIs) ────────────────────────────────
 httpx
