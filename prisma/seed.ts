@@ -1,4 +1,4 @@
-﻿import {
+import {
   PrismaClient,
   Role,
   OrgPlan,
@@ -287,7 +287,13 @@ async function main() {
         unitPrice: p(l.sku, type),
         subtotal: p(l.sku, type) * l.qty,
       }));
-      const total = ll.reduce((s, l) => s + l.subtotal, 0) - disc;
+      // Clamp the discount to the basket. A flat discount larger than the
+    // subtotal produced a negative totalAmount, which showed up as a
+    // below-zero bar on the revenue chart and broke the "vs yesterday"
+    // percentage, since percentage change is undefined against a negative
+    // baseline.
+    const subtotal = ll.reduce((s, l) => s + l.subtotal, 0);
+    const total = Math.max(0, subtotal - disc);
       return { ll, total, taxAmt: extractTax(total) };
     }
 
@@ -676,7 +682,10 @@ async function main() {
       type === "RETAIL" ? nIMap[sku].rp : nIMap[sku].wp;
     const ncalc = (lines: NLS[], type: "RETAIL" | "WHOLESALE", disc: number) => {
       const ll = lines.map(l => ({ itemId: nIMap[l.sku].id, qty: l.qty, unitPrice: np(l.sku, type), subtotal: np(l.sku, type) * l.qty }));
-      const total = ll.reduce((s, l) => s + l.subtotal, 0) - disc;
+      // Clamp: a flat discount larger than the basket subtotal produced a
+      // negative totalAmount, which rendered as a below-zero revenue bar.
+      const subtotal = ll.reduce((s, l) => s + l.subtotal, 0);
+      const total = Math.max(0, subtotal - disc);
       return { ll, total, taxAmt: extractTax(total) };
     };
     type NSS = { br: string; emp: string; cust: string | null; type: "RETAIL" | "WHOLESALE"; pay: "PAID" | "CREDIT"; disc: number; date: Date; lines: NLS[] };

@@ -124,7 +124,10 @@ async function main() {
       unitPrice: up(l.sku, type),
       subtotal:  up(l.sku, type) * l.qty,
     }));
-    const total  = ll.reduce((s, l) => s + l.subtotal, 0) - disc;
+    // Clamp: a flat discount larger than the basket subtotal produced a
+    // negative totalAmount, which rendered as a below-zero revenue bar.
+    const subtotal = ll.reduce((s, l) => s + l.subtotal, 0);
+    const total = Math.max(0, subtotal - disc);
     return { ll, total, taxAmt: tax(total) };
   }
 

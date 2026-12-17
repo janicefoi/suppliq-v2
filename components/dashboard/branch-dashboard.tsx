@@ -16,9 +16,19 @@ import type {
 
 import { formatCurrency } from "@/lib/utils";
 
-function pct(current: number, previous: number) {
+/**
+ * Percentage change, or null when the comparison is meaningless.
+ *
+ * Dividing by a negative baseline flips the sign and produces nonsense: a day
+ * that went from minus £27,800 to plus £37,540 is an improvement, but the
+ * arithmetic reports "-235%". Percentage change is only defined against a
+ * positive baseline, so anything else returns null and the card omits the
+ * comparison rather than stating something false.
+ */
+function pct(current: number, previous: number): number | null {
+  if (previous > 0) return ((current - previous) / previous) * 100;
   if (previous === 0) return current > 0 ? 100 : 0;
-  return ((current - previous) / previous) * 100;
+  return null;
 }
 
 interface BranchData {
@@ -59,8 +69,12 @@ export function BranchDashboard({ userName, branches, combined, branchData, curr
 
   const m = active.metrics;
 
-  const revenueTrend = { pct: pct(m.todayRevenue, m.yesterdayRevenue), label: "vs yesterday" };
-  const salesTrend   = { pct: pct(m.todaySalesCount, m.yesterdaySalesCount), label: "vs yesterday" };
+  // null means the comparison is undefined (negative baseline), so the card
+  // shows no trend at all rather than a misleading figure.
+  const revenuePct = pct(m.todayRevenue, m.yesterdayRevenue);
+  const salesPct   = pct(m.todaySalesCount, m.yesterdaySalesCount);
+  const revenueTrend = revenuePct === null ? null : { pct: revenuePct, label: "vs yesterday" };
+  const salesTrend   = salesPct   === null ? null : { pct: salesPct,   label: "vs yesterday" };
 
   return (
     <div className="space-y-6">
