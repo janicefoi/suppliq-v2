@@ -5,6 +5,13 @@ import { authConfig } from "./auth.config";
 export default NextAuth(authConfig).auth;
 
 export const config = {
-  // Run on all routes except Next.js internals and static assets
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\.png$).*)"],
+  // Run on all routes except Next.js internals, static assets, and endpoints
+  // called by machines rather than browsers.
+  //
+  // Stripe and Vercel Cron send a signature or bearer token, never a session
+  // cookie, so the auth check would redirect them to /login and the handler
+  // would never run. Both verify their own caller.
+  matcher: [
+    "/((?!_next/static|_next/image|favicon.ico|api/webhooks|api/cron|.*\\.png$).*)",
+  ],
 };

@@ -16,6 +16,13 @@ export const authConfig: NextAuthConfig = {
       // Always pass NextAuth API routes through
       if (path.startsWith("/api/auth")) return true;
 
+      // Machine-called endpoints authenticate their own caller: Stripe checks
+      // a webhook signature, the cron route a bearer token. They carry no
+      // session cookie, so falling through to the login check below would
+      // redirect them and the handler would never run. The matcher excludes
+      // these too; this is the second line of defence.
+      if (path.startsWith("/api/webhooks") || path.startsWith("/api/cron")) return true;
+
       // Public marketing pages - always accessible
       if (path === "/" || path === "/register") return true;
 
