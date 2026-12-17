@@ -53,3 +53,32 @@ jobs:
         run: flyctl deploy --remote-only
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+
+      # The machine scales to zero and carries no health check (polling one
+      # would keep waking it), so `flyctl deploy` reports success as soon as
+      # the machine config updates, whether or not the app serves a request.
+      # This is the step that actually verifies it, and it prints the app's
+      # own logs so a startup failure is readable here instead of being a bare
+      # 502 from the outside.
+      - name: Smoke test
+        if: always()
+        working-directory: ai
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+        run: |
+          URL="https://suppliq-ai.fly.dev/health"
+          echo "Waking the machine and probing $URL"
+          # Generous timeout: this request pays the machine wake plus FastAPI
+          # startup, and Neon may be waking too.
+          code=$(curl -s -o /tmp/health.json -w '%{http_code}' --max-time 90 "$URL" || echo 000)
+          echo "HTTP $code"
+          echo "--- response body ---"
+          cat /tmp/health.json 2>/dev/null || echo "(empty)"
+          echo ""
+          echo "--- recent app logs ---"
+          timeout 45 flyctl logs || true
+          echo ""
+          if [ "$code" != "200" ]; then
+            echo "::error::/health returned $code, the service is not serving."
+            exit 1
+          fi
