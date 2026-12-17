@@ -106,7 +106,13 @@ async function main() {
       itemId: iMap[l.sku].id, qty: l.qty,
       unitPrice: up(l.sku, type), subtotal: up(l.sku, type) * l.qty,
     }));
-    const total = ll.reduce((s, l) => s + l.subtotal, 0) - disc;
+    // Clamp the discount to the basket. A flat discount larger than the
+    // subtotal produced a negative totalAmount, which showed up as a
+    // below-zero bar on the revenue chart and broke the "vs yesterday"
+    // percentage, since percentage change is undefined against a negative
+    // baseline.
+    const subtotal = ll.reduce((s, l) => s + l.subtotal, 0);
+    const total = Math.max(0, subtotal - disc);
     return { ll, total, taxAmt: tax(total) };
   }
 

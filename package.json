@@ -23,7 +23,8 @@
     "doctor:prod": "tsx scripts/doctor.ts --prod",
     "db:seed-prod:vercel": "tsx scripts/seed-prod.ts --prod",
     "db:push-prod": "tsx scripts/push-prod.ts",
-    "db:shift-dates": "tsx scripts/shift-dates.ts"
+    "db:shift-dates": "tsx scripts/shift-dates.ts",
+    "db:fix-negative-sales": "tsx scripts/fix-negative-sales.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.1",
