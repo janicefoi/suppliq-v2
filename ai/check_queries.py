@@ -32,9 +32,11 @@ from datetime import datetime, timedelta, timezone
 import asyncpg
 
 import utils.db as db
+from config import settings
 
 GREEN = "\033[92m"
 RED = "\033[91m"
+Y = "\033[93m"
 DIM = "\033[2m"
 RST = "\033[0m"
 
@@ -71,9 +73,25 @@ async def run(name: str, coro) -> None:
 async def pick_org() -> str | None:
     """Any organisation will do; the queries are all org-scoped."""
     async with db.get_conn() as conn:
-        row = await conn.fetchrow('SELECT id, name FROM organizations ORDER BY "createdAt" LIMIT 1')
+        # Pick the org with the most sales, not the oldest. An empty org makes
+        # every query return zero rows, which proves the SQL parses but
+        # exercises nothing, and skips the write checks for lack of an item
+        # and branch to write against.
+        row = await conn.fetchrow(
+            """
+            SELECT o.id, o.name, COUNT(s.id)::int AS sales
+              FROM organizations o
+              LEFT JOIN sales s ON s."organizationId" = o.id
+             GROUP BY o.id, o.name
+             ORDER BY COUNT(s.id) DESC, o."createdAt"
+             LIMIT 1
+            """
+        )
         if row:
-            print(f"\nUsing organisation: {row['name']} ({row['id']})\n")
+            print(f"\nUsing organisation: {row['name']} ({row['sales']} sales)\n")
+            if row["sales"] == 0:
+                print(f"  {Y}No organisation in this database has any sales.{RST}")
+                print("  Queries will return empty and prove little. Seed it first.\n")
             return str(row["id"])
     return None
 
@@ -90,7 +108,10 @@ async def check_writes(org_id: str) -> None:
             print(f"  {DIM}SKIP write checks - org has no items/branches{RST}")
             return
 
-        now = datetime.now(timezone.utc)
+        # Naive, matching the application: services/forecasting/demand.py uses
+        # datetime.utcnow(), and periodStart is "timestamp without time zone".
+        # An offset-aware value is rejected by asyncpg against that column.
+        now = datetime.now(timezone.utc).replace(tzinfo=None)
         tx = conn.transaction()
         await tx.start()
         try:
@@ -133,12 +154,29 @@ async def check_writes(org_id: str) -> None:
 
 
 async def main() -> None:
-    url = os.getenv("DATABASE_URL")
-    if not url:
-        print(f"\n{RED}DATABASE_URL is not set.{RST} Point it at the database the app uses.\n")
+    # PROD_DATABASE_URL first, matching the TypeScript tooling, then
+    # DATABASE_URL. Whichever wins is forced onto settings below, because
+    # utils/db.py connects via config.settings (which also reads ai/.env).
+    # Reporting one target while querying another would make this check
+    # worthless, which is exactly what happened before.
+    raw = os.getenv("PROD_DATABASE_URL") or os.getenv("DATABASE_URL")
+    if not raw:
+        print(f"\n{RED}No database URL.{RST} Set PROD_DATABASE_URL or DATABASE_URL.\n")
         sys.exit(1)
 
+    # Tolerate the stray characters shell quoting tends to leave behind.
+    url = raw.strip().lstrip("='\"").rstrip("'\"")
+
+    is_local = "localhost" in url or "127.0.0.1" in url
     print(f"\nChecking utils/db.py against {url.split('@')[-1].split('?')[0]}")
+    if is_local:
+        print(
+            f"{Y}This is a LOCAL database.{RST} If you meant the deployed one, set\n"
+            "PROD_DATABASE_URL to the Neon connection string in THIS terminal and re-run.\n"
+        )
+
+    # Force the pool onto the URL we just reported, overriding ai/.env.
+    settings.database_url = url
 
     try:
         await db.init_pool()

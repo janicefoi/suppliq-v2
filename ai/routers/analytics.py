@@ -1,8 +1,10 @@
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Query, Depends
+
+from utils.auth import require_service_token
 
 from services.analytics.abc_xyz import get_abc_xyz_analysis
 
-router = APIRouter(prefix="/analytics", tags=["Analytics"])
+router = APIRouter(prefix="/analytics", tags=["Analytics"], dependencies=[Depends(require_service_token)])
 
 
 @router.get("/abc-xyz/{organization_id}")

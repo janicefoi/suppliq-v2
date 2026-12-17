@@ -1,4 +1,6 @@
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Query, Depends
+
+from utils.auth import require_service_token
 
 from services.intelligence.news import get_supply_chain_news
 from services.intelligence.market import get_market_prices, get_fx_pairs_for_currency, DEFAULT_COMMODITIES
@@ -6,7 +8,7 @@ from services.intelligence.supplier_score import score_all_suppliers
 from services.intelligence.briefing import generate_briefing_for_org
 from utils.db import get_org_details
 
-router = APIRouter(prefix="/intelligence", tags=["Market Intelligence"])
+router = APIRouter(prefix="/intelligence", tags=["Market Intelligence"], dependencies=[Depends(require_service_token)])
 
 
 @router.get("/news")

@@ -1,10 +1,12 @@
-from fastapi import APIRouter, BackgroundTasks
+from fastapi import APIRouter, BackgroundTasks, Depends
+
+from utils.auth import require_service_token
 
 from services.optimization.reorder import get_reorder_recommendations, update_reorder_points
 from services.optimization.overstock import get_overstock_analysis
 from services.optimization.transfer_recommendations import get_transfer_recommendations
 
-router = APIRouter(prefix="/optimize", tags=["Optimization"])
+router = APIRouter(prefix="/optimize", tags=["Optimization"], dependencies=[Depends(require_service_token)])
 
 
 @router.get("/reorder/{organization_id}")

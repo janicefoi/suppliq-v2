@@ -1,6 +1,8 @@
 from datetime import datetime
 
-from fastapi import APIRouter, BackgroundTasks, HTTPException
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Depends
+
+from utils.auth import require_service_token
 
 from models.schemas import ForecastRequest, ForecastResponse, ForecastResult
 from services.forecasting.demand import run_demand_forecast
@@ -8,7 +10,7 @@ from services.forecasting.cash_flow import run_cash_flow_forecast
 from utils.db import upsert_forecast, get_forecast_summary
 from jobs.demand import run_all_orgs
 
-router = APIRouter(prefix="/forecast", tags=["Forecasting"])
+router = APIRouter(prefix="/forecast", tags=["Forecasting"], dependencies=[Depends(require_service_token)])
 
 
 @router.post("/demand", response_model=ForecastResponse)

@@ -42,3 +42,10 @@ next-env.d.ts
 # is documentation and must stay tracked.
 .env*
 !.env.example
+
+# Python (the ai/ service)
+__pycache__/
+*.py[cod]
+*.egg-info/
+venv/
+.venv/

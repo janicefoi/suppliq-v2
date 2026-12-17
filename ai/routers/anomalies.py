@@ -1,8 +1,10 @@
-﻿from fastapi import APIRouter
+from fastapi import APIRouter, Depends
+
+from utils.auth import require_service_token
 
 from services.anomaly.detection import detect_anomalies, detect_anomalies_fast
 
-router = APIRouter(prefix="/anomalies", tags=["Anomaly Detection"])
+router = APIRouter(prefix="/anomalies", tags=["Anomaly Detection"], dependencies=[Depends(require_service_token)])
 
 
 @router.get("/{organization_id}/count")
