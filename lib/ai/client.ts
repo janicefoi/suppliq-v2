@@ -9,7 +9,16 @@
  */
 
 const BASE_URL = process.env.AI_SERVICE_URL ?? "http://localhost:8000";
-const TIMEOUT_MS = 10_000;
+
+// Endpoints that call Claude need real headroom: the reorder endpoint asks
+// Claude once per recommendation, and even run concurrently that is seconds,
+// not milliseconds. The old flat 10s aborted those before they could answer.
+const DEFAULT_TIMEOUT_MS = 25_000;
+
+// The health probe decides whether a page renders its offline state, so it
+// must fail fast. Inheriting the default would stall every insight page for
+// 25 seconds whenever the service is down.
+export const HEALTH_TIMEOUT_MS = 5_000;
 
 export type AiResult<T> =
   | { ok: true; data: T }
@@ -18,7 +27,7 @@ export type AiResult<T> =
 async function request<T>(
   method: "GET" | "POST",
   path: string,
-  options?: { params?: Record<string, string>; body?: unknown }
+  options?: { params?: Record<string, string>; body?: unknown; timeoutMs?: number }
 ): Promise<AiResult<T>> {
   try {
     const url = new URL(path, BASE_URL);
@@ -28,12 +37,19 @@ async function request<T>(
       }
     }
 
+    // The AI service has no user session to check, so it trusts this shared
+    // secret to establish that the caller is this app. Sent on every request;
+    // the service rejects anything without it. See ai/utils/auth.py.
+    const headers: Record<string, string> = { "Content-Type": "application/json" };
+    const token = process.env.AI_SERVICE_TOKEN;
+    if (token) headers["x-suppliq-token"] = token;
+
     const res = await fetch(url.toString(), {
       method,
-      headers: { "Content-Type": "application/json" },
+      headers,
       body: options?.body !== undefined ? JSON.stringify(options.body) : undefined,
       cache: "no-store",
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      signal: AbortSignal.timeout(options?.timeoutMs ?? DEFAULT_TIMEOUT_MS),
     });
 
     if (!res.ok) {
@@ -57,8 +73,8 @@ async function request<T>(
 }
 
 export const ai = {
-  get: <T>(path: string, params?: Record<string, string>) =>
-    request<T>("GET", path, { params }),
-  post: <T>(path: string, body: unknown) =>
-    request<T>("POST", path, { body }),
+  get: <T>(path: string, params?: Record<string, string>, timeoutMs?: number) =>
+    request<T>("GET", path, { params, timeoutMs }),
+  post: <T>(path: string, body: unknown, timeoutMs?: number) =>
+    request<T>("POST", path, { body, timeoutMs }),
 };

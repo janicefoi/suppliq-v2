@@ -1,4 +1,4 @@
-﻿"""
+"""
 Async read/write access to the shared PostgreSQL database.
 
 The AI service shares the same DB as the Next.js app.
@@ -9,11 +9,30 @@ Writes: forecasts table only - the AI is the sole writer there.
 from contextlib import asynccontextmanager
 from typing import AsyncGenerator
 
+from datetime import date, datetime
+
 import asyncpg
 
 from config import settings
 
 _pool: asyncpg.Pool | None = None
+
+def _as_timestamp(value) -> datetime:
+    """
+    Coerces an ISO date string to a datetime for asyncpg.
+
+    asyncpg binds parameters by inferred type and will not accept a str where
+    the query casts to a timestamp, even though Postgres itself would parse it.
+    The callers in services/intelligence/briefing.py pass "YYYY-MM-DD", so
+    convert here rather than making every caller care.
+    """
+    if isinstance(value, datetime):
+        return value
+    if isinstance(value, date):
+        return datetime(value.year, value.month, value.day)
+    return datetime.fromisoformat(str(value))
+
+
 
 
 async def init_pool() -> None:
@@ -462,7 +481,7 @@ async def upsert_weekly_briefing(
                 "generatedAt"    = NOW()
             """,
             org_id,
-            week_start,
+            _as_timestamp(week_start),
             prose,
             _json.dumps(stockout_risks),
             _json.dumps(biggest_anomaly) if biggest_anomaly is not None else None,
@@ -488,7 +507,7 @@ async def get_weekly_briefing(org_id: str, week_start: str) -> dict | None:
               AND "weekStart" = $2::timestamptz
             """,
             org_id,
-            week_start,
+            _as_timestamp(week_start),
         )
         if not row:
             return None

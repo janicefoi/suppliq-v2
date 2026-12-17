@@ -19,6 +19,7 @@ so ROPs are always derived from the freshest EMA demand estimate.
 import asyncio
 import logging
 import math
+import time
 from datetime import datetime, timezone
 
 from utils.db import (
@@ -30,7 +31,7 @@ from utils.db import (
     get_org_details,
     update_branch_rop,
 )
-from utils.llm import generate_reorder_reasoning
+from utils.llm import generate_reorder_reasoning, is_configured
 
 logger = logging.getLogger(__name__)
 
@@ -183,6 +184,53 @@ async def update_reorder_points(org_id: str) -> dict:
     }
 
 
+# ── Claude reasoning ───────────────────────────────────────────────────────
+
+# Claude is called once per recommendation. Run those concurrently rather than
+# one after another, but bounded: firing 100+ at once risks rate limits and
+# buys nothing once the slowest call dominates.
+REASONING_CONCURRENCY = 8
+
+# The reorder picture does not change minute to minute, and regenerating it
+# costs one Claude call per item. Cache per organisation so a page refresh is
+# free. In-process, so it resets on redeploy and is not shared across
+# instances; that is fine for a single-instance service.
+CACHE_TTL_SECONDS = 1800
+
+_cache: dict[str, tuple[float, list[dict]]] = {}
+
+
+async def _attach_reasoning(recommendations: list[dict], currency: str) -> None:
+    """
+    Fills in each recommendation's `reasoning`, in parallel, in place.
+
+    A failure here degrades the recommendation rather than the request: the
+    numbers (reorder point, suggested quantity, days until stockout) are all
+    computed locally and are the useful part. Losing the prose should not cost
+    the user the figures, so a failed or unconfigured Claude call yields an
+    empty string.
+    """
+    if not recommendations:
+        return
+
+    semaphore = asyncio.Semaphore(REASONING_CONCURRENCY)
+
+    async def one(rec: dict) -> str:
+        payload = rec.pop("_reasoning_input", None)
+        if payload is None or not is_configured():
+            return ""
+        async with semaphore:
+            try:
+                return await generate_reorder_reasoning(currency=currency, **payload)
+            except Exception as exc:  # noqa: BLE001 - never fail the whole request
+                logger.warning("reorder reasoning failed for %s: %s", rec.get("sku"), exc)
+                return ""
+
+    texts = await asyncio.gather(*(one(r) for r in recommendations))
+    for rec, text in zip(recommendations, texts):
+        rec["reasoning"] = text
+
+
 # ── Reorder recommendations ────────────────────────────────────────────────
 
 async def get_reorder_recommendations(org_id: str) -> list[dict]:
@@ -193,6 +241,10 @@ async def get_reorder_recommendations(org_id: str) -> list[dict]:
     branch_stocks.low_stock_threshold is already AI-calculated if
     update_reorder_points() has run at least once.
     """
+    cached = _cache.get(org_id)
+    if cached and cached[0] > time.monotonic():
+        return cached[1]
+
     org      = await get_org_details(org_id)
     currency = org["currency"] if org else "EUR"
 
@@ -235,25 +287,27 @@ async def get_reorder_recommendations(org_id: str) -> list[dict]:
         )
         suggested_qty       = max(eoq, math.ceil(avg_daily * lead_time * 2))
 
-        reasoning = await generate_reorder_reasoning(
-            item={
-                "name":          stock["item_name"],
-                "sku":           stock["sku"],
-                "reorder_point": reorder_point,
-                "unit_cost":     unit_cost,
-            },
-            stock={
-                "stock_qty":   current_qty,
-                "branch_name": stock["branch_name"],
-            },
-            forecast={
-                "predicted_demand": round(avg_daily * 30, 1),
-                "confidence_score": confidence,
-            },
-            currency=currency,
-        )
-
+        # Reasoning is generated after the loop, in parallel. Calling Claude
+        # here made one sequential round trip per item: 24 low-stock items took
+        # over a minute, while the Next.js client aborts at 10 seconds, so the
+        # endpoint could never return in time.
         recommendations.append({
+            "_reasoning_input": {
+                "item": {
+                    "name":          stock["item_name"],
+                    "sku":           stock["sku"],
+                    "reorder_point": reorder_point,
+                    "unit_cost":     unit_cost,
+                },
+                "stock": {
+                    "stock_qty":   current_qty,
+                    "branch_name": stock["branch_name"],
+                },
+                "forecast": {
+                    "predicted_demand": round(avg_daily * 30, 1),
+                    "confidence_score": confidence,
+                },
+            },
             "item_id":                   item_id,
             "item_name":                 stock["item_name"],
             "sku":                       stock["sku"],
@@ -269,9 +323,12 @@ async def get_reorder_recommendations(org_id: str) -> list[dict]:
             "lead_time_days":            round(lead_time, 1),
             "priority":                  _priority(days_until_stockout),
             "confidence_score":          round(confidence, 2),
-            "reasoning":                 reasoning,
         })
 
     priority_order = {"critical": 0, "high": 1, "medium": 2, "low": 3}
     recommendations.sort(key=lambda r: priority_order.get(r["priority"], 4))
+
+    await _attach_reasoning(recommendations, currency)
+
+    _cache[org_id] = (time.monotonic() + CACHE_TTL_SECONDS, recommendations)
     return recommendations

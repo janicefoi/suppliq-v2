@@ -2,6 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { ai } from "@/lib/ai/client";
 
+// Claude-backed: must outlast the AI client's fetch timeout,
+// otherwise the platform kills the function before the call returns.
+export const maxDuration = 30;
+
 export async function POST(req: NextRequest) {
   const session = await auth();
   if (!session?.user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

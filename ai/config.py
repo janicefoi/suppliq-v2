@@ -1,4 +1,4 @@
-﻿from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
@@ -15,6 +15,12 @@ class Settings(BaseSettings):
     # ── Anthropic ─────────────────────────────────────────────────────────
     anthropic_api_key: str
     claude_model: str = "claude-opus-4-8"  # model used for analysis
+
+    # ── Service boundary ──────────────────────────────────────────────────
+    # Shared secret the Next.js app must send on every data request. Must match
+    # AI_SERVICE_TOKEN on the Next.js deployment. Empty means the service
+    # refuses all data requests rather than serving every tenant openly.
+    ai_service_token: str = ""
 
     # ── Next.js origin (for CORS) ─────────────────────────────────────────
     nextjs_origin: str = "http://localhost:3000"
