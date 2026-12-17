@@ -11,9 +11,13 @@ from typing import AsyncGenerator
 
 from datetime import date, datetime
 
+import logging
+
 import asyncpg
 
 from config import settings
+
+logger = logging.getLogger(__name__)
 
 _pool: asyncpg.Pool | None = None
 
@@ -35,14 +39,46 @@ def _as_timestamp(value) -> datetime:
 
 
 
-async def init_pool() -> None:
-    global _pool
-    _pool = await asyncpg.create_pool(
+async def _create_pool() -> asyncpg.Pool:
+    return await asyncpg.create_pool(
         dsn=settings.database_url,
         min_size=2,
         max_size=10,
         command_timeout=30,
     )
+
+
+async def init_pool() -> None:
+    """
+    Opens the connection pool, but never prevents the service from starting.
+
+    This used to let the exception propagate, which killed the app at startup:
+    uvicorn exited, the machine restarted, and the only symptom from outside
+    was a 502 with no body. The actual error went nowhere.
+
+    That mattered little while the service ran continuously and started once.
+    It matters now that the machine scales to zero, because startup happens on
+    every wake, and the database (Neon) also suspends when idle: a wake can
+    race a database that is itself still waking. A slow or briefly unreachable
+    database should cost a slow first request, not a crash loop.
+
+    So a failure here is logged loudly and the service starts anyway. /health
+    then answers with db_connected false, which is diagnosable from outside,
+    and get_conn() retries the connection on first use.
+    """
+    global _pool
+    try:
+        _pool = await _create_pool()
+        logger.info("Database pool ready.")
+    except Exception as exc:  # noqa: BLE001 - startup must not depend on this
+        _pool = None
+        logger.error(
+            "Could not open the database pool at startup: %s: %s. "
+            "The service is starting anyway; /health will report db_connected "
+            "false and the connection will be retried on first use.",
+            type(exc).__name__,
+            exc,
+        )
 
 
 async def close_pool() -> None:
@@ -54,7 +90,15 @@ async def close_pool() -> None:
 
 @asynccontextmanager
 async def get_conn() -> AsyncGenerator[asyncpg.Connection, None]:
-    assert _pool is not None, "DB pool not initialised - call init_pool() first"
+    # Retry here rather than asserting: the pool may be absent because startup
+    # raced a sleeping database, and the first real request is a reasonable
+    # moment to try again. A failure now raises normally and surfaces to the
+    # caller, which is what a request handler should see.
+    global _pool
+    if _pool is None:
+        logger.info("Database pool missing; attempting to open it now.")
+        _pool = await _create_pool()
+
     async with _pool.acquire() as conn:
         yield conn
 
