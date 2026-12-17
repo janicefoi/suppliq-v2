@@ -1,0 +1,8 @@
+{
+  "crons": [
+    {
+      "path": "/api/cron/refresh-demo",
+      "schedule": "0 0 * * *"
+    }
+  ]
+}
