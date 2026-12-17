@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { refreshDemoData } from "@/lib/demo/refresh-demo-data";
+import { ai } from "@/lib/ai/client";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -35,7 +36,23 @@ export async function GET(req: NextRequest) {
   try {
     const result = await refreshDemoData(db);
     console.log("[cron/refresh-demo]", JSON.stringify(result));
-    return NextResponse.json(result);
+
+    // The AI service scales to zero, so its in-process scheduler cannot run
+    // the nightly demand forecast: there is no process awake at 02:00 to fire
+    // it. Triggering it here instead means the one cron this plan allows does
+    // both jobs, and the request doubles as the daily wake-up.
+    //
+    // Best effort on purpose. The demo data refresh is the job that must not
+    // fail, and reorder falls back to a heuristic when no forecast exists, so
+    // a sleeping or unreachable AI service degrades the insight pages rather
+    // than breaking the cron.
+    const forecast = await ai.post("/forecast/run-all", {});
+    console.log(
+      "[cron/refresh-demo] forecast trigger:",
+      forecast.ok ? "accepted" : `skipped (${forecast.error})`
+    );
+
+    return NextResponse.json({ ...result, forecastTriggered: forecast.ok });
   } catch (err) {
     console.error("[cron/refresh-demo] failed:", err);
     return NextResponse.json({ error: "Refresh failed" }, { status: 500 });
