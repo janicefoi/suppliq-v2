@@ -23,6 +23,8 @@ export type AbcXyzItem = {
   xyz_class: "X" | "Y" | "Z";
   combined_class: string;
   action: string;
+  /** Claude's read, present only for high-revenue erratic items. */
+  ai_note?: string;
   colour: string;
   stock_qty: number;
   stock_value: number;

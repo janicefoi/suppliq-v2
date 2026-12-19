@@ -116,6 +116,43 @@ Be specific with numbers. Use {currency} for any monetary values. Be direct. No 
     return _text_of(message).strip()
 
 
+async def explain_high_risk_item(item: dict, currency: str = "EUR") -> str:
+    """
+    One sentence on an item that earns a lot but sells unpredictably.
+
+    Reserved for the AZ class, which is the dangerous corner of the matrix:
+    these items carry real revenue, so a stockout costs money, but their
+    demand will not fit a formula. Every other class gets a templated note
+    built from its own figures, which is instant and free. This is the handful
+    where a human-sounding read is worth an API call.
+    """
+    client = get_client()
+
+    prompt = f"""You advise a {currency} wholesale business on stock decisions.
+
+This product earns a lot but sells unpredictably:
+
+Item: {item['item_name']} (SKU: {item['sku']})
+Category: {item['category']}
+Revenue over the period: {currency} {item['revenue']:,.0f} ({item['revenue_pct']:.1f}% of total)
+Average weekly demand: {item['avg_weekly_demand']} units
+Demand variability (coefficient of variation): {item['cv']:.2f}
+Currently in stock: {item['stock_qty']} units, worth {currency} {item['stock_value']:,.0f}
+
+Write ONE sentence, maximum 25 words, telling the owner what to do about this
+item. Be concrete and reference a real number. Plain English a shopkeeper
+would use: no words like "rationalise", "optimise" or "SKU". No preamble, no
+quotation marks."""
+
+    message = await client.messages.create(
+        model=settings.claude_model,
+        max_tokens=400,
+        output_config={"effort": "low"},
+        messages=[{"role": "user", "content": prompt}],
+    )
+    return _text_of(message).strip()
+
+
 async def score_supplier(
     supplier_name: str,
     metrics: dict,
