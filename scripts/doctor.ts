@@ -262,7 +262,12 @@ async function main() {
       }
     }
 
-    const [items, sales] = await Promise.all([prisma.item.count(), prisma.sale.count()]);
+    // Scoped to the demo org: counting globally would hide an empty demo
+    // behind rows belonging to other organisations.
+    const [items, sales] = await Promise.all([
+      prisma.item.count({ where: { organizationId: demo.organizationId } }),
+      prisma.sale.count({ where: { organizationId: demo.organizationId } }),
+    ]);
     if (items === 0 || sales === 0) {
       fail(
         `Demo data is thin (${items} items, ${sales} sales)`,
@@ -270,6 +275,33 @@ async function main() {
       );
     } else {
       pass(`Demo data present (${items} items, ${sales} sales)`);
+    }
+
+    // The reorder, overstock and transfer pages only have something to show
+    // when items sit below their threshold. That is not fixed demo data: the
+    // nightly job calls update_reorder_points(), which recalculates
+    // lowStockThreshold from forecast demand and overwrites what the seed
+    // set. So the count is emergent, and worth being able to see at a glance
+    // rather than discovering the page empty mid-demo.
+    const lowStock = await prisma.branchStock.count({
+      where: {
+        item: { organizationId: demo.organizationId, isActive: true },
+        stockQty: { lte: prisma.branchStock.fields.lowStockThreshold },
+      },
+    });
+
+    if (lowStock === 0) {
+      fail(
+        "No item is at or below its reorder threshold",
+        "Reorder Alerts, Overstock and Transfer Hints will all render empty. Re-run `npm run db:seed-stocks` against this database to restore the seeded scenarios."
+      );
+    } else if (lowStock < 5) {
+      warn(
+        `Only ${lowStock} item(s) below reorder threshold`,
+        "Thin, but the AI pages will still show something."
+      );
+    } else {
+      pass(`${lowStock} items below reorder threshold (the AI pages have data to work with)`);
     }
   }
 
