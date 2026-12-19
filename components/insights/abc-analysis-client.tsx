@@ -58,6 +58,22 @@ const XYZ_BADGE: Record<string, string> = {
   Z: "bg-red-100 text-red-700 border-red-300",
 };
 
+// ABC/XYZ is standard inventory vocabulary, and meaningless to most of the
+// people who run a wholesale or retail business. The letters stay, because
+// anyone who does know the method expects them and they keep the table
+// compact, but every letter is now paired with words that say what it means.
+const ABC_LABEL: Record<string, { short: string; full: string }> = {
+  A: { short: "Top sellers", full: "Top sellers: the items earning roughly the first 80% of revenue" },
+  B: { short: "Mid-range",   full: "Mid-range: the items earning the next 15% of revenue" },
+  C: { short: "Long tail",   full: "Long tail: the slowest items, earning the last 5% of revenue" },
+};
+
+const XYZ_LABEL: Record<string, { short: string; full: string }> = {
+  X: { short: "Steady",   full: "Steady demand: sells at a predictable rate, safe to stock to a formula" },
+  Y: { short: "Variable", full: "Variable demand: noticeable swings week to week, keep a buffer" },
+  Z: { short: "Erratic",  full: "Erratic demand: hard to forecast, order cautiously" },
+};
+
 const MATRIX_ORDER = [
   ["AX", "BX", "CX"],
   ["AY", "BY", "CY"],
@@ -194,17 +210,24 @@ export function AbcAnalysisClient({
       <div>
         <h1 className="text-xl font-bold text-slate-800 flex items-center gap-2">
           <Layers className="h-5 w-5 text-blue-500" />
-          ABC / XYZ Analysis
+          Product Classification
+          <span className="text-xs font-normal text-slate-400">ABC / XYZ</span>
         </h1>
-        <p className="text-sm text-slate-500 mt-0.5">
+        <p className="text-sm text-slate-600 mt-1 max-w-3xl">
+          Every item is scored on two things: <span className="font-medium text-slate-800">how much
+          revenue it earns</span>, and <span className="font-medium text-slate-800">how predictable
+          its demand is</span>. Stock the top sellers tightly, and keep a bigger buffer on anything
+          that sells erratically.
+        </p>
+        <p className="text-sm text-slate-500 mt-1.5">
           {itemCount} active items · {periodDays}-day window ·{" "}
-          <span className="font-medium text-green-700">A: {classCounts.A}</span>{" "}
+          <span className="font-medium text-green-700">{classCounts.A} top sellers</span>{" "}
           <span className="text-slate-300">·</span>{" "}
-          <span className="font-medium text-sky-700">B: {classCounts.B}</span>{" "}
+          <span className="font-medium text-sky-700">{classCounts.B} mid-range</span>{" "}
           <span className="text-slate-300">·</span>{" "}
-          <span className="font-medium text-red-700">C: {classCounts.C}</span>{" "}
+          <span className="font-medium text-red-700">{classCounts.C} long tail</span>{" "}
           <span className="text-slate-300 mx-1">|</span>
-          X: {classCounts.X} · Y: {classCounts.Y} · Z: {classCounts.Z}{" "}
+          {classCounts.X} steady · {classCounts.Y} variable · {classCounts.Z} erratic{" "}
           · Total revenue{" "}
           <span className="font-semibold text-slate-700">{formatCurrency(totalRevenue, currency)}</span>
         </p>
@@ -219,8 +242,9 @@ export function AbcAnalysisClient({
             Class matrix
           </p>
           {/* Column headers */}
-          <div className="grid grid-cols-3 gap-px mb-0.5">
-            {["A — High", "B — Mid", "C — Low"].map((h, i) => (
+          <div className="grid grid-cols-[4.5rem_1fr_1fr_1fr] gap-px mb-0.5">
+            <div />
+            {["Top sellers", "Mid-range", "Long tail"].map((h, i) => (
               <div key={i} className="text-center text-[10px] font-semibold text-slate-500 pb-0.5">
                 {h}
               </div>
@@ -228,7 +252,13 @@ export function AbcAnalysisClient({
           </div>
           {/* Rows */}
           {MATRIX_ORDER.map((row, ri) => (
-            <div key={ri} className="grid grid-cols-3 gap-px mb-px">
+            <div key={ri} className="grid grid-cols-[4.5rem_1fr_1fr_1fr] gap-px mb-px">
+              <div
+                className="flex items-center justify-end pr-2 text-[10px] font-semibold text-slate-500 text-right leading-tight"
+                title={XYZ_LABEL[row[0][1]]?.full}
+              >
+                {XYZ_LABEL[row[0][1]]?.short} demand
+              </div>
               {row.map((cls) => {
                 const cell = matrix[cls] ?? { count: 0, revenue: 0 };
                 return (
@@ -238,8 +268,9 @@ export function AbcAnalysisClient({
                       setAbcFilter(abcFilter === cls[0] as "A"|"B"|"C" ? "" : cls[0] as "A"|"B"|"C");
                       setXyzFilter(xyzFilter === cls[1] as "X"|"Y"|"Z" ? "" : cls[1] as "X"|"Y"|"Z");
                     }}
+                    title={`${ABC_LABEL[cls[0]]?.short} with ${XYZ_LABEL[cls[1]]?.short.toLowerCase()} demand. ${cell.count} item${cell.count === 1 ? "" : "s"}.`}
                     className={cn(
-                      "rounded border p-2 text-center transition-all hover:brightness-95",
+                      "rounded border p-2 text-center transition-all hover:brightness-95 cursor-pointer",
                       CLASS_BG[cls],
                       CLASS_TEXT[cls],
                     )}
@@ -341,7 +372,8 @@ export function AbcAnalysisClient({
                   : "border-slate-200 text-slate-600 hover:border-slate-300 bg-white",
               )}
             >
-              {cls} ({classCounts[cls]})
+              <span className="opacity-60 mr-1">{cls}</span>
+              {ABC_LABEL[cls].short} ({classCounts[cls]})
             </button>
           ))}
           <span className="text-slate-200">|</span>
@@ -356,7 +388,8 @@ export function AbcAnalysisClient({
                   : "border-slate-200 text-slate-600 hover:border-slate-300 bg-white",
               )}
             >
-              {cls} ({classCounts[cls]})
+              <span className="opacity-60 mr-1">{cls}</span>
+              {XYZ_LABEL[cls].short} ({classCounts[cls]})
             </button>
           ))}
           {(abcFilter || xyzFilter) && (
@@ -384,14 +417,14 @@ export function AbcAnalysisClient({
                 >
                   Revenue <SortIcon col="revenue" />
                 </th>
-                <th className="px-3 py-2.5 text-center text-[11px] font-semibold text-slate-500">ABC</th>
+                <th className="px-3 py-2.5 text-center text-[11px] font-semibold text-slate-500" title="How much revenue this item earns, relative to the rest">Revenue rank</th>
                 <th
                   className="px-3 py-2.5 text-right text-[11px] font-semibold text-slate-500 cursor-pointer hover:text-slate-700"
                   onClick={() => toggleSort("cv")}
                 >
                   CV <SortIcon col="cv" />
                 </th>
-                <th className="px-3 py-2.5 text-center text-[11px] font-semibold text-slate-500">XYZ</th>
+                <th className="px-3 py-2.5 text-center text-[11px] font-semibold text-slate-500" title="How predictable this item\u2019s demand is week to week">Demand pattern</th>
                 <th className="px-3 py-2.5 text-center text-[11px] font-semibold text-slate-500">Class</th>
                 <th className="px-3 py-2.5 text-right text-[11px] font-semibold text-slate-500 hidden xl:table-cell">Stock</th>
                 <th className="px-3 py-2.5 text-left text-[11px] font-semibold text-slate-500 hidden 2xl:table-cell">Recommendation</th>
@@ -415,7 +448,10 @@ export function AbcAnalysisClient({
                     <p className="text-[10px] text-slate-400 tabular-nums">{item.revenue_pct.toFixed(2)}% · cum {item.cumulative_revenue_pct.toFixed(1)}%</p>
                   </td>
                   <td className="px-3 py-2.5 text-center">
-                    <span className={cn("inline-block rounded px-1.5 py-0.5 text-xs font-bold border", ABC_BADGE[item.abc_class])}>
+                    <span
+                      title={ABC_LABEL[item.abc_class]?.full}
+                      className={cn("inline-block rounded px-1.5 py-0.5 text-xs font-bold border cursor-help", ABC_BADGE[item.abc_class])}
+                    >
                       {item.abc_class}
                     </span>
                   </td>
@@ -425,7 +461,10 @@ export function AbcAnalysisClient({
                       : <span className="text-[10px] text-slate-400">n/a</span>}
                   </td>
                   <td className="px-3 py-2.5 text-center">
-                    <span className={cn("inline-block rounded px-1.5 py-0.5 text-xs font-bold border", XYZ_BADGE[item.xyz_class])}>
+                    <span
+                      title={XYZ_LABEL[item.xyz_class]?.full}
+                      className={cn("inline-block rounded px-1.5 py-0.5 text-xs font-bold border cursor-help", XYZ_BADGE[item.xyz_class])}
+                    >
                       {item.xyz_class}
                     </span>
                     {item.xyz_class === "Z" && item.week_count < 3 && (
