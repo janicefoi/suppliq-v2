@@ -1,3 +1,4 @@
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -41,6 +42,29 @@ class Settings(BaseSettings):
     # ── Scheduler ─────────────────────────────────────────────────────────
     # How often (in minutes) the background forecast job runs
     forecast_interval_minutes: int = 60
+
+
+    @field_validator("database_url", mode="before")
+    @classmethod
+    def _clean_dsn(cls, value):
+        """
+        Strips the characters shell quoting leaves on a pasted connection
+        string.
+
+        A leading "=", quote or space makes asyncpg fail with
+        `invalid DSN: scheme is expected to be either "postgresql" or
+        "postgres", got ''`, which names neither the variable nor the stray
+        character and sends you looking at TLS settings instead. The same
+        mishap cost a debugging session on the Prisma side, where it surfaced
+        as an equally unhelpful P1013.
+
+        Deliberately does not raise on a still-invalid value: init_pool logs
+        the connection error and the service starts degraded, which is more
+        diagnosable than refusing to boot.
+        """
+        if not isinstance(value, str):
+            return value
+        return value.strip().strip("'\"").lstrip("=").strip()
 
 
 settings = Settings()
