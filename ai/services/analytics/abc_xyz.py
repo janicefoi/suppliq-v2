@@ -21,7 +21,9 @@ items with fewer weeks are classified Z (conservative: treat as variable).
 """
 
 import asyncio
+import logging
 
+from utils.llm import explain_high_risk_item, is_configured
 from utils.db import (
     get_items_for_org,
     get_item_revenue,
@@ -41,16 +43,67 @@ MIN_WEEKS_FOR_XYZ = 3    # need at least this many weeks for a reliable CV
 
 # ── Recommendation text per combined class ─────────────────────────────────
 
+# Currency symbols for the templated notes below. Falls back to the code
+# itself, so an unlisted currency reads "SEK 4,200" rather than breaking.
+_SYMBOLS = {"GBP": "\u00a3", "EUR": "\u20ac", "USD": "$", "KES": "KSh", "NGN": "\u20a6", "ZAR": "R"}
+
+
+# AZ is usually ~12 items; the cap stops a pathological catalogue turning
+# one page load into a hundred API calls.
+logger = logging.getLogger(__name__)
+
+MAX_AI_NOTES = 15
+AI_NOTE_CONCURRENCY = 6
+
+
+def _money(value: float, currency: str) -> str:
+    symbol = _SYMBOLS.get(currency)
+    return f"{symbol}{value:,.0f}" if symbol else f"{currency} {value:,.0f}"
+
+
+def _plain_action(item: dict, currency: str) -> str:
+    """
+    A recommendation written from this item's own figures.
+
+    This replaced a nine-row lookup keyed on the class, which meant every AZ
+    item got an identical sentence whether it earned 300,000 or 3,000, and
+    whether 400 units sat in stock or 4. Advice that ignores the numbers it is
+    advising on is decoration.
+
+    Deliberately plain: the people reading this run shops and warehouses, and
+    do not "rationalise a SKU". Nothing here costs an API call.
+    """
+    rev = _money(item["revenue"], currency)
+    stock_val = _money(item["stock_value"], currency)
+    pct = item["revenue_pct"]
+    cls = item["combined_class"]
+
+    if cls == "AX":
+        return f"Earns {rev} ({pct:.1f}% of revenue) and sells steadily. Never let this run out; a fixed reorder point works well here."
+    if cls == "AY":
+        return f"Earns {rev} ({pct:.1f}%) but demand moves around. Hold a bigger buffer than a steady seller needs."
+    if cls == "AZ":
+        return f"Earns {rev} ({pct:.1f}%) and demand is hard to predict. Your biggest stockout risk, with {stock_val} in stock now."
+    if cls == "BX":
+        return f"Earns {rev} and sells steadily. Routine reordering is fine, no special attention needed."
+    if cls == "BY":
+        return f"Earns {rev} with some swing in demand. Check stock monthly rather than setting and forgetting."
+    if cls == "BZ":
+        return f"Earns {rev} and sells unpredictably. Worth asking whether it still earns its shelf space."
+    if cls == "CX":
+        return f"Earns only {rev} but sells steadily. Keep stock lean; {stock_val} is tied up in it."
+    if cls == "CY":
+        return f"Earns only {rev} with uneven demand. Consider holding less of it."
+    if cls == "CZ":
+        return f"Earns only {rev} and sells erratically. {stock_val} tied up here; a candidate to stop stocking."
+    return ""
+
+
+# Kept for the matrix, which needs the nine keys to build its grid.
 CLASS_ACTION = {
-    "AX": "Prioritise — high value, predictable. Maintain safety stock.",
-    "AY": "Monitor closely — high value but variable. Buffer stock recommended.",
-    "AZ": "Critical attention — high value and unpredictable. Review supply chain.",
-    "BX": "Standard management — steady demand, moderate value.",
-    "BY": "Review periodically — moderate value and variability.",
-    "BZ": "Consider rationalisation — moderate value, erratic demand.",
-    "CX": "Streamline — low value but stable. Lean stock policy.",
-    "CY": "Review for reduction — low value and some variability.",
-    "CZ": "Discontinue candidate — low revenue and highly variable demand.",
+    "AX": "", "AY": "", "AZ": "",
+    "BX": "", "BY": "", "BZ": "",
+    "CX": "", "CY": "", "CZ": "",
 }
 
 CLASS_COLOURS = {
@@ -159,8 +212,30 @@ async def get_abc_xyz_analysis(org_id: str, days: int = 180) -> dict:
             item["abc_class"] = "C"
 
         item["combined_class"]  = item["abc_class"] + item["xyz_class"]
-        item["action"]          = CLASS_ACTION.get(item["combined_class"], "")
         item["colour"]          = CLASS_COLOURS.get(item["combined_class"], "#64748b")
+        item["action"]          = _plain_action(item, currency)
+        item["ai_note"]         = ""
+
+    # ── Claude notes, AZ only ──────────────────────────────────────────────
+    # AZ is the corner that actually costs money: real revenue, demand that
+    # will not fit a formula. Typically a dozen items, so this is one bounded
+    # burst of calls rather than one per item in the catalogue.
+    #
+    # Best effort throughout. The templated action already says something
+    # useful, so a missing or failed note degrades the row rather than the
+    # request.
+    high_risk = [i for i in items if i["combined_class"] == "AZ"][:MAX_AI_NOTES]
+    if high_risk and is_configured():
+        semaphore = asyncio.Semaphore(AI_NOTE_CONCURRENCY)
+
+        async def annotate(entry: dict) -> None:
+            async with semaphore:
+                try:
+                    entry["ai_note"] = await explain_high_risk_item(entry, currency)
+                except Exception as exc:  # noqa: BLE001 - never fail the request
+                    logger.warning("AI note failed for %s: %s", entry.get("sku"), exc)
+
+        await asyncio.gather(*(annotate(i) for i in high_risk))
 
     # ── Matrix summary ─────────────────────────────────────────────────────
     matrix: dict[str, dict] = {k: {"count": 0, "revenue": 0.0} for k in CLASS_ACTION}

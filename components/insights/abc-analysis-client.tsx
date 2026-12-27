@@ -422,12 +422,12 @@ export function AbcAnalysisClient({
                   className="px-3 py-2.5 text-right text-[11px] font-semibold text-slate-500 cursor-pointer hover:text-slate-700"
                   onClick={() => toggleSort("cv")}
                 >
-                  CV <SortIcon col="cv" />
+                  Swing <SortIcon col="cv" />
                 </th>
-                <th className="px-3 py-2.5 text-center text-[11px] font-semibold text-slate-500" title="How predictable this item\u2019s demand is week to week">Demand pattern</th>
+                <th className="px-3 py-2.5 text-center text-[11px] font-semibold text-slate-500" title="How predictable this item’s demand is week to week">Demand</th>
                 <th className="px-3 py-2.5 text-center text-[11px] font-semibold text-slate-500">Class</th>
                 <th className="px-3 py-2.5 text-right text-[11px] font-semibold text-slate-500 hidden xl:table-cell">Stock</th>
-                <th className="px-3 py-2.5 text-left text-[11px] font-semibold text-slate-500 hidden 2xl:table-cell">Recommendation</th>
+                <th className="px-3 py-2.5 text-left text-[11px] font-semibold text-slate-500">What to do</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -489,8 +489,13 @@ export function AbcAnalysisClient({
                       <p className="text-[10px] text-slate-400 tabular-nums">{formatCurrency(item.stock_value, currency)}</p>
                     )}
                   </td>
-                  <td className="px-3 py-2.5 hidden 2xl:table-cell">
-                    <p className="text-[11px] text-slate-500 leading-snug max-w-[220px]">{item.action}</p>
+                  <td className="px-3 py-2.5">
+                    <p className="text-[11px] text-slate-600 leading-snug max-w-[280px]">{item.action}</p>
+                    {item.ai_note ? (
+                      <p className="mt-1 text-[11px] leading-snug text-amber-800 bg-amber-50 border border-amber-200 rounded px-1.5 py-1 max-w-[280px]">
+                        {item.ai_note}
+                      </p>
+                    ) : null}
                   </td>
                 </tr>
               ))}
