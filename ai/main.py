@@ -1,4 +1,4 @@
-﻿"""
+"""
 SUPPLIQ AI Service
 ==================
 FastAPI microservice that powers the AI layer of the SUPPLIQ ERP platform.
@@ -25,6 +25,7 @@ Run locally:
 Env vars: copy .env.example → .env and fill in values.
 """
 
+import os
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -41,12 +42,22 @@ from routers.anomalies import router as anomalies_router
 from routers.analytics import router as analytics_router
 
 
+# Serverless platforms give each request a short-lived process, so an
+# in-process scheduler has nothing to live in: it would start, register two
+# cron triggers, and be torn down before either could fire. The nightly
+# forecast is triggered over HTTP instead, by the Vercel cron that already
+# refreshes the demo data (see app/api/cron/refresh-demo).
+IS_SERVERLESS = bool(os.getenv("VERCEL"))
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     await init_pool()
-    init_scheduler()
+    if not IS_SERVERLESS:
+        init_scheduler()
     yield
-    shutdown_scheduler()
+    if not IS_SERVERLESS:
+        shutdown_scheduler()
     await close_pool()
 
 

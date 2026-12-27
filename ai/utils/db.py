@@ -12,6 +12,7 @@ from typing import AsyncGenerator
 from datetime import date, datetime
 
 import logging
+import os
 
 import asyncpg
 
@@ -39,7 +40,29 @@ def _as_timestamp(value) -> datetime:
 
 
 
+# Serverless gives each request its own short-lived process, so a pool sized
+# for a long-running server is actively harmful: every invocation would open
+# two connections it never reuses, and the platform shares 1,024 file
+# descriptors across concurrent executions.
+_IS_SERVERLESS = bool(os.getenv("VERCEL"))
+
+
 async def _create_pool() -> asyncpg.Pool:
+    # asyncpg uses prepared statements, which pgbouncer in transaction mode
+    # does not support: it reuses server connections between clients, so a
+    # statement prepared on one is missing on the next. Disabling the cache is
+    # what makes a pooled connection string usable at all, and serverless wants
+    # the pooled endpoint precisely because it cannot afford a direct
+    # connection per invocation.
+    if _IS_SERVERLESS:
+        return await asyncpg.create_pool(
+            dsn=settings.database_url,
+            min_size=0,
+            max_size=2,
+            command_timeout=30,
+            statement_cache_size=0,
+        )
+
     return await asyncpg.create_pool(
         dsn=settings.database_url,
         min_size=2,
