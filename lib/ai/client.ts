@@ -3,7 +3,7 @@
  *
  * All requests go through this module so that:
  *  - The AI_SERVICE_URL is a single env var
- *  - Timeouts are enforced uniformly (10 s)
+ *  - Timeouts are enforced uniformly (25 s, and 5 s for health checks)
  *  - Network / connection errors are surfaced as `unavailable: true`
  *    so callers can degrade gracefully instead of throwing
  */

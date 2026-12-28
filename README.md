@@ -6,7 +6,7 @@
 
 No signup required. That link signs you in as a read-only admin on a seeded organisation (Meridian Electronics Ltd, two branches, nine months of trading history). Credentials, if you prefer the normal form: `demo@suppliq.com` / `demo1234`.
 
-Worth a look: the **admin dashboard** (per-branch breakdown, credit exposure, 7-day revenue), **point of sale** (three price tiers, credit sales, printable receipt), **purchase orders** (six-state lifecycle with supplier invoice matching), and **reports** (CSV export, void-and-restore).
+Worth a look: the **admin dashboard** (per-branch breakdown, credit exposure, 7-day revenue), **point of sale** (three price tiers, credit sales, printable receipt), **purchase orders** (six-state lifecycle with supplier invoice matching), **reports** (CSV export, void-and-restore), and the **product classification** page, where the Python service scores every item on revenue and demand volatility and Claude writes the recommendation for the riskiest ones.
 
 ---
 
@@ -20,6 +20,7 @@ It is deliberately not a CRUD demo. The problems that took the most work were th
 |---|---|
 | **Scale** | 20 database models, 30 pages, 17 server-action modules, 2 services |
 | **Live** | [suppliq-v2.vercel.app](https://suppliq-v2.vercel.app) on Vercel + Neon Postgres |
+| **AI service** | [suppliq-ai.vercel.app](https://suppliq-ai.vercel.app), FastAPI on Vercel's Python runtime |
 | **Language** | TypeScript (strict) and Python |
 
 ---
@@ -30,7 +31,7 @@ It is deliberately not a CRUD demo. The problems that took the most work were th
 flowchart LR
     B["Browser"] --> N["Next.js 14 App Router<br/>React Server Components<br/>Server Actions"]
     N --> P[("PostgreSQL<br/>Neon")]
-    N -->|"internal HTTP<br/>10s timeout"| A["FastAPI service<br/>forecasting · anomalies<br/>optimisation"]
+    N -->|"internal HTTP<br/>shared secret<br/>25s timeout"| A["FastAPI service<br/>on Vercel Python<br/>forecasting · anomalies<br/>optimisation"]
     A --> P
     A --> C["Claude API<br/>narrative reasoning"]
     S["Stripe"] -->|"webhook"| N
@@ -165,16 +166,17 @@ python -m uvicorn main:app --reload --port 8000
 
 ## Project status
 
-The core ERP is complete and deployed. The demo above runs the production build against a live Postgres instance.
+The core ERP is complete and deployed, and **the AI layer is live in the public demo**. Both services run on Vercel against the same Neon Postgres, so the insight pages show real output rather than the offline state.
 
-**The AI service is not deployed in the public demo.** It runs locally against the same database, but hosting it requires a separate deployment and an Anthropic API key, so the insight pages in the demo show their offline state. The graceful degradation described above is what you are seeing there.
+**The demo keeps itself current.** Seeded data goes stale the moment it stops being reseeded, and a demo showing no sales for the last three days is worse than no demo. A daily cron rolls the entire sales history forward so the newest sale always lands on today, then triggers a forecast run. Whoever opens the link sees real figures, whatever day they arrive.
+
+**The scheduler moved out of the process to make this work.** Forecasts were driven by an in-process scheduler, which assumes a long-lived server. Serverless gives each request its own short-lived process, so the job is now an HTTP endpoint the daily cron calls. That change is what made hosting the service on a free tier possible at all.
 
 Next, in priority order:
 
-1. Deploy the FastAPI service and authenticate the boundary between it and the Next.js app with a shared secret, so organisation-scoped endpoints cannot be called directly.
-2. Automated test coverage, starting with the money paths: VAT extraction, credit balance arithmetic, void-and-restore, and reorder point calculation.
-3. CI running typecheck, lint and tests on every push.
-4. Replace the in-process job scheduler with external cron, so scheduled forecasts survive multi-instance deployment.
+1. Automated test coverage, starting with the money paths: VAT extraction, credit balance arithmetic, void-and-restore, and reorder point calculation.
+2. CI running typecheck, lint and tests on every push.
+3. Scope the service boundary per tenant. The shared secret proves the caller is the Next.js app, but it does not prove which organisation is being asked for, so a leaked token would expose every tenant rather than one. Signing the organisation id into a short-lived token is the correct fix, and is noted as such in the code.
 
 ---
 
