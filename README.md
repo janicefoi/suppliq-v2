@@ -130,40 +130,6 @@ A FastAPI service providing reorder recommendations (reorder point and economic 
 
 ---
 
-## Running locally
-
-Requires Node 20+, Python 3.11+, and Docker (or any PostgreSQL 16 instance).
-
-```bash
-git clone https://github.com/janicefoi/suppliq-v2.git
-cd suppliq-v2
-npm install
-cp .env.example .env.local
-```
-
-Fill in `.env.local`. At minimum you need `DATABASE_URL`, `DIRECT_URL` and `AUTH_SECRET` (generate one with `openssl rand -base64 32`). Then:
-
-```bash
-docker compose up -d
-npx prisma db push
-npm run db:seed && npm run db:seed-history && npm run db:seed-current && npm run db:seed-stocks && npm run db:seed-events
-npm run dev
-```
-
-Sign in with `demo@suppliq.com` / `demo1234`. Run `npm run doctor` if anything fails; it reports which layer is at fault.
-
-The AI service is separate and optional:
-
-```bash
-cd ai
-python -m venv venv && venv/Scripts/activate   # source venv/bin/activate on macOS/Linux
-pip install -r requirements.txt
-cp .env.example .env                            # needs DATABASE_URL and ANTHROPIC_API_KEY
-python -m uvicorn main:app --reload --port 8000
-```
-
----
-
 ## Project status
 
 The core ERP is complete and deployed, and **the AI layer is live in the public demo**. Both services run on Vercel against the same Neon Postgres, so the insight pages show real output rather than the offline state.
