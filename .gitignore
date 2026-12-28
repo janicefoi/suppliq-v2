@@ -49,3 +49,7 @@ __pycache__/
 *.egg-info/
 venv/
 .venv/
+
+# Seeded tenant logins. Generated locally, never committed: the repository
+# is public and these accounts can write.
+*credentials.local.txt
