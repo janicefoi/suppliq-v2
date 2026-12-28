@@ -5,7 +5,7 @@ import { AbcAnalysisClient } from "@/components/insights/abc-analysis-client";
 import { canAccess } from "@/lib/plans";
 import { UpgradePrompt } from "@/components/insights/upgrade-prompt";
 
-export const metadata = { title: "ABC Analysis | Suppliq" };
+export const metadata = { title: "Product Classification | Suppliq" };
 
 export type AbcXyzItem = {
   item_id: string;
@@ -40,7 +40,7 @@ export default async function AbcAnalysisPage() {
   if (session.user.role === "CASHIER") redirect("/dashboard");
 
   if (!canAccess(session.user.plan, "ai_abc")) {
-    return <UpgradePrompt feature="ABC / XYZ Analysis" requiredPlan="ENTERPRISE" currentPlan={session.user.plan} />;
+    return <UpgradePrompt feature="Product Classification" requiredPlan="ENTERPRISE" currentPlan={session.user.plan} />;
   }
 
   const orgId = session.user.organizationId;

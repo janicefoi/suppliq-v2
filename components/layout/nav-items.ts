@@ -109,7 +109,10 @@ export const NAV_ITEMS: NavItem[] = [
     minPlan: "ENTERPRISE",
   },
   {
-    label: "ABC Analysis",
+    // "ABC analysis" is the textbook name and means nothing to a shopkeeper,
+    // which is the audience here. The page itself already leads with plain
+    // language, so the way in should match it.
+    label: "Product Classification",
     href: "/insights/abc",
     icon: Layers,
     roles: ["ADMIN", "MANAGER"],
@@ -176,7 +179,7 @@ export const PAGE_TITLES: Record<string, string> = {
   "/insights/reorder": "Reorder Alerts",
   "/insights/overstock": "Overstock",
   "/insights/transfer-recommendations": "Transfer Hints",
-  "/insights/abc": "ABC Analysis",
+  "/insights/abc": "Product Classification",
   "/insights/anomalies": "Anomaly Alerts",
   "/insights/cash-flow": "Cash Flow",
   "/insights/briefing": "AI Briefing",
