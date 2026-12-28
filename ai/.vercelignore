@@ -1,0 +1,15 @@
+# Keep the local virtualenv and bytecode out of the upload. Vercel installs
+# from requirements.txt on its own, so shipping a Windows-built venv is both
+# useless and large. Top-level vercel.json has no excludeFiles property: this
+# file is the supported way to trim the deployment.
+venv/
+.venv/
+__pycache__/
+**/__pycache__/
+*.pyc
+.env
+.env.*
+check_queries.py
+Dockerfile
+.dockerignore
+fly.toml

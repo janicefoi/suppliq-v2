@@ -13,7 +13,14 @@ class Settings(BaseSettings):
     database_url: str  # e.g. postgresql://user:pass@localhost:5435/suppliq_dev
 
     # ── Anthropic ─────────────────────────────────────────────────────────
-    anthropic_api_key: str
+    # Optional. Without it the service still starts and every computed result
+    # is unaffected: classification, forecasts, reorder points and anomaly
+    # detection are arithmetic, not inference. Only the Claude-written notes
+    # are skipped, which utils.llm.is_configured() already gates (see
+    # abc_xyz.py, reorder.py and routers/health.py). Requiring it here meant a
+    # missing key took the whole service down at import time, which is a poor
+    # trade for a feature that three call sites already treat as optional.
+    anthropic_api_key: str = ""
     claude_model: str = "claude-opus-5"  # model used for analysis
 
     # ── Service boundary ──────────────────────────────────────────────────
