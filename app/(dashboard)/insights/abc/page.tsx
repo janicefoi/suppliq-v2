@@ -39,7 +39,7 @@ export default async function AbcAnalysisPage() {
   if (!session?.user?.id) redirect("/login");
   if (session.user.role === "CASHIER") redirect("/dashboard");
 
-  if (!canAccess(session.user.plan, "ai_abc")) {
+  if (!canAccess(session.user.plan, "ai_abc", session.user.trialEndsAt)) {
     return <UpgradePrompt feature="Product Classification" requiredPlan="ENTERPRISE" currentPlan={session.user.plan} />;
   }
 

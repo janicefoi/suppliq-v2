@@ -39,7 +39,7 @@ export default async function CashFlowPage() {
   if (!session?.user?.id) redirect("/login");
   if (session.user.role === "CASHIER") redirect("/dashboard");
 
-  if (!canAccess(session.user.plan, "ai_cash_flow")) {
+  if (!canAccess(session.user.plan, "ai_cash_flow", session.user.trialEndsAt)) {
     return <UpgradePrompt feature="Cash Flow Projection" requiredPlan="ENTERPRISE" currentPlan={session.user.plan} />;
   }
 

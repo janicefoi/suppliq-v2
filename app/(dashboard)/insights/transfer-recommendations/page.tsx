@@ -34,7 +34,7 @@ export default async function TransferRecommendationsPage() {
   if (!session?.user?.id) redirect("/login");
   if (session.user.role === "CASHIER") redirect("/dashboard");
 
-  if (!canAccess(session.user.plan, "ai_transfers")) {
+  if (!canAccess(session.user.plan, "ai_transfers", session.user.trialEndsAt)) {
     return <UpgradePrompt feature="Transfer Hints" requiredPlan="ENTERPRISE" currentPlan={session.user.plan} />;
   }
 

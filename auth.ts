@@ -5,6 +5,7 @@ import { z } from "zod";
 import { cache } from "react";
 import { db } from "@/lib/db";
 import { authConfig } from "./auth.config";
+import { isDemoAccount } from "@/lib/demo/demo-accounts";
 
 const CredentialsSchema = z.object({
   email: z.string().email(),
@@ -61,7 +62,7 @@ const { handlers, auth: uncachedAuth, signIn, signOut } = NextAuth({
           currency: user.organization.currency,
           plan: user.organization.plan,
           trialEndsAt: user.organization.trialEndsAt?.toISOString() ?? null,
-          isDemo: user.email === "demo@suppliq.com",
+          isDemo: isDemoAccount(user.email),
         };
       },
     }),

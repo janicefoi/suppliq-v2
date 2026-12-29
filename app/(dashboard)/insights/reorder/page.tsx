@@ -4,6 +4,7 @@ import { ai } from "@/lib/ai/client";
 import { getSuppliers } from "@/lib/actions/suppliers";
 import { getBranches } from "@/lib/actions/branches";
 import { ReorderClient } from "@/components/insights/reorder-client";
+import { effectivePlan } from "@/lib/plans";
 
 export const metadata = { title: "Reorder Alerts | Suppliq" };
 
@@ -56,7 +57,7 @@ export default async function ReorderPage() {
       unavailable={unavailable}
       criticalCount={criticalCount}
       highCount={highCount}
-      plan={session.user.plan ?? "STARTER"}
+      plan={effectivePlan(session.user.plan ?? "STARTER", session.user.trialEndsAt)}
     />
   );
 }

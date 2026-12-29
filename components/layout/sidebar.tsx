@@ -12,7 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
-import { NAV_ITEMS, ROLE_LABELS } from "@/components/layout/nav-items";
+import { NAV_ITEMS, NAV_GROUP_ORDER, ROLE_LABELS, type NavGroup } from "@/components/layout/nav-items";
 import { PLAN_DISPLAY } from "@/lib/constants/plans";
 import { planAtLeast, type Plan } from "@/lib/plans";
 
@@ -24,7 +24,10 @@ interface SidebarUser {
 
 interface SidebarProps {
   user: SidebarUser;
+  /** The billing plan, shown on the badge. */
   plan?: string;
+  /** The plan to unlock navigation by: ENTERPRISE while a trial is running. */
+  accessPlan?: string;
   mobileOpen: boolean;
   onMobileClose: () => void;
 }
@@ -54,10 +57,12 @@ function roleBadgeClass(role: string) {
 function SidebarContent({
   user,
   plan = "STARTER",
+  accessPlan,
   onNavClick,
 }: {
   user: SidebarUser;
   plan?: string;
+  accessPlan?: string;
   onNavClick?: () => void;
 }) {
   const pathname = usePathname();
@@ -74,50 +79,84 @@ function SidebarContent({
   const visibleLinks = NAV_ITEMS.filter(
     (item) =>
       item.roles.includes(user.role) &&
-      planAtLeast(plan, (item.minPlan ?? "STARTER") as Plan)
+      planAtLeast(accessPlan ?? plan, (item.minPlan ?? "STARTER") as Plan)
   );
+
+  const ungrouped = visibleLinks.filter((i) => !i.group);
+  const grouped = new Map<NavGroup, typeof visibleLinks>();
+  for (const item of visibleLinks) {
+    if (!item.group) continue;
+    const bucket = grouped.get(item.group) ?? [];
+    bucket.push(item);
+    grouped.set(item.group, bucket);
+  }
+
+  const renderLink = (item: (typeof visibleLinks)[number]) => {
+    const isActive =
+      pathname === item.href || pathname.startsWith(item.href + "/");
+    const Icon = item.icon;
+
+    return (
+      <Link
+        key={item.href}
+        href={item.href}
+        onClick={onNavClick}
+        aria-current={isActive ? "page" : undefined}
+        className={cn(
+          "group relative flex items-center gap-3 rounded-lg px-3 py-2 text-[13px] font-medium tracking-[-0.01em] transition-all duration-150",
+          isActive
+            ? "bg-white/[0.09] text-white"
+            : "text-slate-400 hover:bg-white/[0.05] hover:text-slate-100"
+        )}
+      >
+        {/* The active marker is an inset bar rather than a border, so the row
+            keeps the same width and nothing shifts as you move between pages. */}
+        <span
+          aria-hidden
+          className={cn(
+            "absolute left-0 top-1/2 h-4 w-[3px] -translate-y-1/2 rounded-r-full bg-blue-500 transition-opacity duration-150",
+            isActive ? "opacity-100" : "opacity-0"
+          )}
+        />
+        <Icon
+          className={cn(
+            "h-[17px] w-[17px] shrink-0 transition-colors",
+            isActive ? "text-blue-400" : "text-slate-500 group-hover:text-slate-300"
+          )}
+        />
+        <span className="flex-1 truncate">{item.label}</span>
+        {item.href === "/insights/briefing" && hasBriefing && !isActive && (
+          <span className="rounded bg-amber-500/90 px-1.5 py-0.5 text-[9px] font-bold leading-none text-white">
+            NEW
+          </span>
+        )}
+      </Link>
+    );
+  };
 
   return (
     <div className="flex flex-col h-full">
       {/* Logo */}
-      <div className="px-4 py-5">
-        <Logo iconSize={20} textSize="text-xl" variant="dark" />
+      <div className="px-5 py-6">
+        <Logo iconSize={20} textSize="text-[19px]" variant="dark" />
       </div>
 
       <Separator className="bg-[hsl(var(--sidebar-border))]" />
 
       {/* Nav links */}
-      <nav className="flex-1 px-2 py-3 space-y-0.5 overflow-y-auto [&::-webkit-scrollbar]:hidden [scrollbar-width:none]">
-        {visibleLinks.map((item) => {
-          const isActive =
-            pathname === item.href || pathname.startsWith(item.href + "/");
-          const Icon = item.icon;
+      <nav className="flex-1 px-3 py-4 overflow-y-auto [&::-webkit-scrollbar]:hidden [scrollbar-width:none]">
+        {ungrouped.map(renderLink)}
 
+        {NAV_GROUP_ORDER.map((group) => {
+          const items = grouped.get(group);
+          if (!items?.length) return null;
           return (
-            <Link
-              key={item.href}
-              href={item.href}
-              onClick={onNavClick}
-              className={cn(
-                "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors border-l-2",
-                isActive
-                  ? "bg-[hsl(var(--sidebar-primary))] text-white border-white/60"
-                  : "text-slate-300 hover:bg-white/10 hover:text-white border-transparent"
-              )}
-            >
-              <Icon
-                className={cn(
-                  "h-4 w-4 shrink-0",
-                  isActive ? "text-white" : "text-slate-400 group-hover:text-white"
-                )}
-              />
-              <span className="flex-1">{item.label}</span>
-              {item.href === "/insights/briefing" && hasBriefing && !isActive && (
-                <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-500 text-white leading-none">
-                  NEW
-                </span>
-              )}
-            </Link>
+            <div key={group} className="mt-6 first:mt-2">
+              <p className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500">
+                {group}
+              </p>
+              <div className="space-y-px">{items.map(renderLink)}</div>
+            </div>
           );
         })}
       </nav>
@@ -191,25 +230,25 @@ function SidebarContent({
 }
 
 // ── Sidebar (desktop + mobile Sheet) ──────────────────────────────────────
-export function Sidebar({ user, plan, mobileOpen, onMobileClose }: SidebarProps) {
+export function Sidebar({ user, plan, accessPlan, mobileOpen, onMobileClose }: SidebarProps) {
   return (
     <>
       {/* Desktop - fixed left */}
       <aside
-        className="hidden md:flex flex-col fixed inset-y-0 left-0 w-60 z-30"
+        className="hidden md:flex flex-col fixed inset-y-0 left-0 w-64 z-30"
         style={{ background: "hsl(var(--sidebar-background))" }}
       >
-        <SidebarContent user={user} plan={plan} />
+        <SidebarContent user={user} plan={plan} accessPlan={accessPlan} />
       </aside>
 
       {/* Mobile - Sheet */}
       <Sheet open={mobileOpen} onOpenChange={onMobileClose}>
         <SheetContent
           side="left"
-          className="w-60 p-0 border-r-0"
+          className="w-64 p-0 border-r-0"
           style={{ background: "hsl(var(--sidebar-background))" }}
         >
-          <SidebarContent user={user} plan={plan} onNavClick={onMobileClose} />
+          <SidebarContent user={user} plan={plan} accessPlan={accessPlan} onNavClick={onMobileClose} />
         </SheetContent>
       </Sheet>
     </>

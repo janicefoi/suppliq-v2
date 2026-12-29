@@ -1,4 +1,5 @@
 import type { PrismaClient } from "@prisma/client";
+import { DEMO_ACCOUNT_EMAILS } from "./demo-accounts";
 
 /**
  * Rolls the seeded demo data forward so it always ends today.
@@ -10,24 +11,76 @@ import type { PrismaClient } from "@prisma/client";
  * days keeps the newest sale on today while preserving relative spacing and
  * time of day.
  *
- * Idempotent: once the newest sale is today the offset is zero and this is a
- * no-op, so it is safe to run on a schedule or by hand, as often as you like.
+ * Scoped to the demo organisations and nothing else. An earlier version
+ * rewrote every timestamp in the database, which is harmless while the only
+ * tenant is a demo and destructive the moment it is not: a real shop's last
+ * sale on Tuesday would be moved to Wednesday and its receipts renumbered,
+ * silently, overnight. Receipt and purchase-order numbers are financial
+ * records, so that is not a cosmetic change.
+ *
+ * Idempotent: once the newest demo sale is today the offset is zero and this
+ * is a no-op, so it is safe to run on a schedule or by hand, as often as you
+ * like.
  *
  * Shared by `scripts/shift-dates.ts` (manual) and the cron route (automatic)
  * so there is exactly one implementation to keep correct.
  */
 
 export type RefreshResult =
+  | { status: "no-demo-org" }
   | { status: "no-data" }
   | { status: "already-current" }
   | { status: "future-data"; offsetDays: number }
-  | { status: "shifted"; offsetDays: number; rowsUpdated: number; columns: string[] };
+  | {
+      status: "shifted";
+      offsetDays: number;
+      rowsUpdated: number;
+      columns: string[];
+      organizations: number;
+      unscopedTables?: string[];
+    };
 
 // Prisma's own bookkeeping table carries no demo data worth moving.
 const SKIP_TABLES = new Set(["_prisma_migrations"]);
 
+/**
+ * Tables holding demo rows that do not carry `organizationId` themselves.
+ * Each needs an explicit route back to an organisation, because the default
+ * below is to leave a table alone rather than guess.
+ */
+const INDIRECT_SCOPE: Record<string, (orgList: string) => string> = {
+  // A credit payment belongs to the customer it was paid by.
+  credit_payments: (orgList) =>
+    `"customerId" IN (SELECT id FROM customers WHERE "organizationId" IN (${orgList}))`,
+  // The organisation row itself.
+  organizations: (orgList) => `id IN (${orgList})`,
+};
+
 export async function refreshDemoData(prisma: PrismaClient): Promise<RefreshResult> {
-  // Anchor on the newest sale, landing it exactly on today.
+  // Which organisations are demo data? Derived from the same account list the
+  // read-only session flag uses, so there is one answer to that question.
+  const emailList = DEMO_ACCOUNT_EMAILS.map((e) => `'${e.replace(/'/g, "''")}'`).join(", ");
+  const orgRows = await prisma.$queryRawUnsafe<{ organizationId: string }[]>(
+    `SELECT DISTINCT "organizationId" FROM users WHERE lower(email) IN (${emailList})`
+  );
+
+  const orgIds = orgRows.map((r) => r.organizationId).filter(Boolean);
+
+  // No demo organisation means there is nothing this job may touch. Returning
+  // here rather than falling through is the point: the failure mode of a
+  // missing demo account is "do nothing", never "shift the whole database".
+  if (orgIds.length === 0) return { status: "no-demo-org" };
+
+  // Ids come from our own primary keys, but they are interpolated below, so
+  // keep the no-injection argument local and obvious.
+  for (const id of orgIds) {
+    if (!/^[A-Za-z0-9_-]+$/.test(id)) {
+      throw new Error(`Unexpected organization id shape: ${JSON.stringify(id)}`);
+    }
+  }
+  const orgList = orgIds.map((id) => `'${id}'`).join(", ");
+
+  // Anchor on the newest demo sale, landing it exactly on today.
   //
   // It is tempting to aim a day further ahead so the data outlives a missed
   // run, but that breaks the guarantee this exists to provide. The seed has
@@ -41,7 +94,8 @@ export async function refreshDemoData(prisma: PrismaClient): Promise<RefreshResu
   // cron firing the newest sale is still yesterday. See the cron schedule in
   // vercel.json, which runs at midnight to keep that window short.
   const [anchor] = await prisma.$queryRawUnsafe<{ offset_days: number | null }[]>(
-    `SELECT (CURRENT_DATE - MAX("createdAt")::date)::int AS offset_days FROM sales`
+    `SELECT (CURRENT_DATE - MAX("createdAt")::date)::int AS offset_days
+       FROM sales WHERE "organizationId" IN (${orgList})`
   );
 
   const offsetDays = anchor?.offset_days ?? null;
@@ -51,9 +105,6 @@ export async function refreshDemoData(prisma: PrismaClient): Promise<RefreshResu
   // Data ahead of today usually means the wrong database, not a stale demo.
   if (offsetDays < 0) return { status: "future-data", offsetDays };
 
-  // Interpolated below rather than bound as a parameter, so assert it really is
-  // a plain integer. It comes from a ::int cast, but this keeps the
-  // no-injection argument local and obvious.
   if (!Number.isSafeInteger(offsetDays)) {
     throw new Error(`Computed offset is not an integer: ${String(offsetDays)}`);
   }
@@ -71,22 +122,46 @@ export async function refreshDemoData(prisma: PrismaClient): Promise<RefreshResu
       ORDER BY c.table_name, c.column_name`
   );
 
+  // Which of those tables can be tied to an organisation at all.
+  const orgScoped = new Set(
+    (
+      await prisma.$queryRawUnsafe<{ table_name: string }[]>(
+        `SELECT table_name FROM information_schema.columns
+          WHERE table_schema = 'public' AND column_name = 'organizationId'`
+      )
+    ).map((r) => r.table_name)
+  );
+
   const targets = columns.filter((c) => !SKIP_TABLES.has(c.table_name));
   if (targets.length === 0) return { status: "no-data" };
 
   let rowsUpdated = 0;
   const touched: string[] = [];
+  const unscoped = new Set<string>();
 
   await prisma.$transaction(
     async (tx) => {
       for (const { table_name, column_name } of targets) {
+        // A table we cannot tie to an organisation is left alone. Skipping
+        // keeps someone else's rows safe; the names are reported so a new
+        // model that needs shifting is noticed rather than silently missed.
+        const where = orgScoped.has(table_name)
+          ? `"organizationId" IN (${orgList})`
+          : INDIRECT_SCOPE[table_name]?.(orgList);
+
+        if (!where) {
+          unscoped.add(table_name);
+          continue;
+        }
+
         // Identifiers come from information_schema, not user input; quote them
         // anyway so mixed-case Prisma column names resolve correctly.
         const table = `"${table_name.replace(/"/g, '""')}"`;
         const column = `"${column_name.replace(/"/g, '""')}"`;
 
         const rows = await tx.$executeRawUnsafe(
-          `UPDATE ${table} SET ${column} = ${column} + INTERVAL '${offsetDays} days' WHERE ${column} IS NOT NULL`
+          `UPDATE ${table} SET ${column} = ${column} + INTERVAL '${offsetDays} days'
+            WHERE ${column} IS NOT NULL AND ${where}`
         );
 
         if (rows > 0) {
@@ -107,12 +182,16 @@ export async function refreshDemoData(prisma: PrismaClient): Promise<RefreshResu
       //
       // The sequence is regenerated from the new ordering rather than reused,
       // making the result unique by construction instead of relying on the old
-      // numbering being consistent with createdAt.
+      // numbering being consistent with createdAt. Numbering restarts per
+      // organisation per day, so renumbering demo rows cannot collide with,
+      // or renumber, anybody else's.
       for (const [table, column, prefix] of [
         ["sales", "receiptNumber", "RCP"],
         ["purchase_orders", "poNumber", "PO"],
       ] as const) {
-        await tx.$executeRawUnsafe(`UPDATE ${table} SET "${column}" = 'TMP-' || id`);
+        await tx.$executeRawUnsafe(
+          `UPDATE ${table} SET "${column}" = 'TMP-' || id WHERE "organizationId" IN (${orgList})`
+        );
 
         const renamed = await tx.$executeRawUnsafe(
           `WITH numbered AS (
@@ -125,6 +204,7 @@ export async function refreshDemoData(prisma: PrismaClient): Promise<RefreshResu
                        ))::text, 4, '0'
                     ) AS new_number
                FROM ${table}
+              WHERE "organizationId" IN (${orgList})
            )
            UPDATE ${table} t
               SET "${column}" = n.new_number
@@ -138,5 +218,12 @@ export async function refreshDemoData(prisma: PrismaClient): Promise<RefreshResu
     { timeout: 120_000, maxWait: 15_000 }
   );
 
-  return { status: "shifted", offsetDays, rowsUpdated, columns: touched };
+  return {
+    status: "shifted",
+    offsetDays,
+    rowsUpdated,
+    columns: touched,
+    organizations: orgIds.length,
+    ...(unscoped.size > 0 ? { unscopedTables: [...unscoped].sort() } : {}),
+  };
 }

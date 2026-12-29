@@ -6,6 +6,7 @@ import { signOut } from "next-auth/react";
 import { Eye, X, Clock } from "lucide-react";
 import { Sidebar } from "@/components/layout/sidebar";
 import { TopBar } from "@/components/layout/top-bar";
+import { effectivePlan } from "@/lib/plans";
 
 interface ShellUser {
   id: string;
@@ -116,6 +117,8 @@ export function DashboardShell({ user, isDemo, lowStockCount, children }: Dashbo
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const plan = user.plan ?? "STARTER";
+  // Nav unlocks on the trial; the badge keeps showing what they actually pay for.
+  const accessPlan = effectivePlan(plan, user.trialEndsAt);
   const showTrial = !isDemo && !!user.trialEndsAt;
 
   return (
@@ -123,12 +126,13 @@ export function DashboardShell({ user, isDemo, lowStockCount, children }: Dashbo
       <Sidebar
         user={user}
         plan={plan}
+        accessPlan={accessPlan}
         mobileOpen={mobileOpen}
         onMobileClose={() => setMobileOpen(false)}
       />
 
       {/* Offset main content by sidebar width on desktop */}
-      <div className="md:pl-60 flex flex-col min-h-screen">
+      <div className="md:pl-64 flex flex-col min-h-screen">
         {isDemo && <DemoBanner />}
         {showTrial && <TrialBanner trialEndsAt={user.trialEndsAt!} />}
         <TopBar
