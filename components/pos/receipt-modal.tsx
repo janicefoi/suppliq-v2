@@ -6,6 +6,7 @@ import { Separator } from "@/components/ui/separator";
 import { CheckCircle, Printer, ShoppingCart } from "lucide-react";
 import type { SaleResult } from "@/lib/actions/pos";
 import { SHOP } from "@/lib/constants/shop";
+import { DISPLAY_LOCALE } from "@/lib/format";
 
 interface ReceiptModalProps {
   sale: SaleResult;
@@ -14,11 +15,11 @@ interface ReceiptModalProps {
 
 function fmt(v: string | number) {
   const n = Number(v);
-  return n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return n.toLocaleString(DISPLAY_LOCALE, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
 function formatDate(iso: string) {
-  return new Date(iso).toLocaleString("en-GB", {
+  return new Date(iso).toLocaleString(DISPLAY_LOCALE, {
     day: "2-digit",
     month: "short",
     year: "numeric",

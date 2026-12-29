@@ -13,11 +13,12 @@ import { Input } from "@/components/ui/input";
 import { Search } from "lucide-react";
 import { formatCurrency } from "@/lib/utils";
 import type { getAuditLogs } from "@/lib/actions/audit";
+import { DISPLAY_LOCALE } from "@/lib/format";
 
 type AuditData = Awaited<ReturnType<typeof getAuditLogs>>;
 
 function fmtDateTime(d: Date) {
-  return new Date(d).toLocaleString(undefined, {
+  return new Date(d).toLocaleString(DISPLAY_LOCALE, {
     day: "2-digit",
     month: "short",
     year: "numeric",
@@ -26,18 +27,36 @@ function fmtDateTime(d: Date) {
   });
 }
 
+// VOID and DELETE are the ones someone scans for, so they carry the weight.
+const ACTION_STYLE: Record<string, string> = {
+  CREATE: "bg-emerald-50 text-emerald-700",
+  UPDATE: "bg-blue-50 text-blue-700",
+  DELETE: "bg-red-50 text-red-700",
+  VOID:   "bg-red-50 text-red-700",
+  LOGIN:  "bg-slate-100 text-slate-600",
+  LOGOUT: "bg-slate-100 text-slate-600",
+};
+
 interface Props {
   data: AuditData;
   currency: string;
 }
 
-type Tab = "payments" | "inventory";
+type Tab = "activity" | "payments" | "inventory";
 
 export function AuditLogClient({ data, currency }: Props) {
-  const [tab, setTab] = useState<Tab>("payments");
+  const [tab, setTab] = useState<Tab>("activity");
   const [search, setSearch] = useState("");
 
   const q = search.toLowerCase();
+
+  const entries = data.entries.filter(
+    (e) =>
+      e.description.toLowerCase().includes(q) ||
+      e.entity.toLowerCase().includes(q) ||
+      e.action.toLowerCase().includes(q) ||
+      (e.user?.name ?? e.user?.email ?? "").toLowerCase().includes(q)
+  );
 
   const payments = data.creditPayments.filter(
     (p) =>
@@ -59,6 +78,19 @@ export function AuditLogClient({ data, currency }: Props) {
       {/* Tabs + search */}
       <div className="flex flex-col sm:flex-row sm:items-center gap-3">
         <div className="flex gap-1 bg-muted rounded-lg p-1 w-fit">
+          <button
+            onClick={() => { setTab("activity"); setSearch(""); }}
+            className={`px-4 py-1.5 rounded-md text-sm font-medium transition-colors ${
+              tab === "activity"
+                ? "bg-background shadow-sm text-foreground"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            Activity
+            <span className="ml-2 text-xs bg-muted-foreground/20 rounded-full px-2 py-0.5">
+              {data.entries.length}
+            </span>
+          </button>
           <button
             onClick={() => { setTab("payments"); setSearch(""); }}
             className={`px-4 py-1.5 rounded-md text-sm font-medium transition-colors ${
@@ -97,6 +129,50 @@ export function AuditLogClient({ data, currency }: Props) {
           />
         </div>
       </div>
+
+      {/* Activity: the audit table itself */}
+      {tab === "activity" && (
+        <div className="rounded-lg border bg-card">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>When</TableHead>
+                <TableHead>Who</TableHead>
+                <TableHead>Action</TableHead>
+                <TableHead>What</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {entries.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={4} className="text-center text-muted-foreground py-10">
+                    Nothing recorded yet. Sales, voids, price changes, stock
+                    adjustments and sign-ins appear here as they happen.
+                  </TableCell>
+                </TableRow>
+              ) : (
+                entries.map((e) => (
+                  <TableRow key={e.id}>
+                    <TableCell className="whitespace-nowrap text-muted-foreground">
+                      {fmtDateTime(e.createdAt)}
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap">
+                      {e.user?.name ?? e.user?.email ?? "Unknown"}
+                    </TableCell>
+                    <TableCell>
+                      <span className={`rounded px-2 py-0.5 text-xs font-medium ${ACTION_STYLE[e.action] ?? "bg-slate-100 text-slate-700"}`}>
+                        {e.action}
+                      </span>
+                      <span className="ml-2 text-xs text-muted-foreground">{e.entity}</span>
+                    </TableCell>
+                    <TableCell>{e.description}</TableCell>
+                  </TableRow>
+                ))
+              )}
+            </TableBody>
+          </Table>
+        </div>
+      )}
 
       {/* Payments table */}
       {tab === "payments" && (

@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { DISPLAY_LOCALE } from "@/lib/format";
 import type {
   NewsArticle,
   CommodityPrice,
@@ -51,7 +52,7 @@ const COMMODITY_LABEL: Record<string, string> = {
 function fmtDate(iso: string | null): string {
   if (!iso) return "";
   try {
-    return new Date(iso).toLocaleDateString("en-GB", {
+    return new Date(iso).toLocaleDateString(DISPLAY_LOCALE, {
       day: "numeric", month: "short", hour: "2-digit", minute: "2-digit",
     });
   } catch {
@@ -60,7 +61,7 @@ function fmtDate(iso: string | null): string {
 }
 
 function fmtPrice(n: number, decimals = 2): string {
-  return n.toLocaleString("en-GB", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+  return n.toLocaleString(DISPLAY_LOCALE, { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
 }
 
 // ── Change indicator ───────────────────────────────────────────────────────

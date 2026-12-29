@@ -1,4 +1,5 @@
 import type { SaleResult } from "@/lib/actions/pos";
+import { DISPLAY_LOCALE } from "@/lib/format";
 
 function Dashes() {
   return <div style={{ borderTop: "1px dashed #000", margin: "5px 0" }} />;
@@ -15,7 +16,7 @@ export function ThermalReceipt({ sale, amountGiven = 0, currency = "EUR" }: Ther
   const cur = org?.currency ?? currency;
 
   function money(v: string | number) {
-    return Number(v).toLocaleString("en-GB", {
+    return Number(v).toLocaleString(DISPLAY_LOCALE, {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     });
@@ -39,11 +40,11 @@ export function ThermalReceipt({ sale, amountGiven = 0, currency = "EUR" }: Ther
   const vatRate = org?.vatRate ? Number(org.vatRate) : 20;
 
   const createdAt = new Date(sale.createdAt);
-  const dayName   = createdAt.toLocaleDateString("en-GB", { weekday: "long" });
-  const datePart  = createdAt.toLocaleDateString("en-GB", {
+  const dayName   = createdAt.toLocaleDateString(DISPLAY_LOCALE, { weekday: "long" });
+  const datePart  = createdAt.toLocaleDateString(DISPLAY_LOCALE, {
     day: "2-digit", month: "2-digit", year: "numeric",
   });
-  const timePart  = createdAt.toLocaleTimeString("en-GB", {
+  const timePart  = createdAt.toLocaleTimeString(DISPLAY_LOCALE, {
     hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false,
   });
   const fullDate  = `${dayName}, ${datePart} ${timePart}`;

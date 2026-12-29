@@ -2,6 +2,7 @@ import { Building2, Users, Package } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { BillingActions } from "@/components/settings/billing-actions";
 import type { OrgDetail } from "@/lib/actions/settings";
+import { DISPLAY_LOCALE } from "@/lib/format";
 
 const PLAN_CONFIG = {
   FREE:       { label: "Free",       style: "bg-slate-100 text-slate-600 border-slate-200" },
@@ -45,7 +46,7 @@ export function BillingCard({ org }: { org: OrgDetail }) {
   const key = org.plan as keyof typeof PLAN_CONFIG;
   const config = PLAN_CONFIG[key] ?? PLAN_CONFIG.FREE;
   const features = PLAN_FEATURES[org.plan] ?? PLAN_FEATURES.FREE;
-  const memberSince = new Date(org.createdAt).toLocaleDateString("en-GB", {
+  const memberSince = new Date(org.createdAt).toLocaleDateString(DISPLAY_LOCALE, {
     day: "2-digit", month: "long", year: "numeric",
   });
 
@@ -54,7 +55,7 @@ export function BillingCard({ org }: { org: OrgDetail }) {
     : null;
 
   const renewsOn = org.currentPeriodEnd
-    ? new Date(org.currentPeriodEnd).toLocaleDateString("en-GB", {
+    ? new Date(org.currentPeriodEnd).toLocaleDateString(DISPLAY_LOCALE, {
         day: "2-digit", month: "long", year: "numeric",
       })
     : null;

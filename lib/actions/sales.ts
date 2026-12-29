@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
+import { recordAudit } from "@/lib/audit";
 
 export async function voidSale(
   saleId: string,
@@ -17,7 +18,9 @@ export async function voidSale(
   if (!trimmedReason) return { success: false, error: "A reason is required to void a receipt." };
 
   try {
-    await db.$transaction(async (tx) => {
+    // The receipt details live inside the transaction, so hand them back
+    // out for the audit line rather than re-reading a row we just changed.
+    const voided = await db.$transaction(async (tx) => {
       const sale = await tx.sale.findUnique({
         where: { id: saleId },
         include: { items: true },
@@ -64,6 +67,21 @@ export async function voidSale(
           data: { creditBalance: newBalance },
         });
       }
+
+      return {
+        receiptNumber: sale.receiptNumber,
+        amount: Number(sale.totalAmount),
+      };
+    });
+
+    await recordAudit({
+      organizationId: session.user.organizationId,
+      userId: session.user.id,
+      action: "VOID",
+      entity: "Sale",
+      entityId: saleId,
+      description: `Voided receipt ${voided.receiptNumber} for ${voided.amount}. Reason: ${trimmedReason}`,
+      metadata: { receiptNumber: voided.receiptNumber, amount: voided.amount, reason: trimmedReason },
     });
 
     revalidatePath("/dashboard");

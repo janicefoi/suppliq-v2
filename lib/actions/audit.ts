@@ -11,7 +11,16 @@ export async function getAuditLogs() {
 
   const orgId = session.user.organizationId;
 
-  const [creditPayments, stockLogs] = await Promise.all([
+  // The audit table itself. This page used to show only credit payments and
+  // stock movements, which look like an audit trail but are not one: they
+  // record what changed, never who changed a price or who signed in.
+  const [entries, creditPayments, stockLogs] = await Promise.all([
+    db.auditLog.findMany({
+      where: { organizationId: orgId },
+      orderBy: { createdAt: "desc" },
+      take: 500,
+      include: { user: { select: { name: true, email: true } } },
+    }),
     db.creditPayment.findMany({
       where: { customer: { organizationId: orgId } },
       orderBy: { createdAt: "desc" },
@@ -31,5 +40,5 @@ export async function getAuditLogs() {
     }),
   ]);
 
-  return { creditPayments, stockLogs };
+  return { entries, creditPayments, stockLogs };
 }

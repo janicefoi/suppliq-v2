@@ -14,6 +14,7 @@ import { CsvImportDialog } from "@/components/ui/csv-import-dialog";
 import { toggleEmployeeActive, importEmployees } from "@/lib/actions/employees";
 import type { EmployeeRow } from "@/lib/actions/employees";
 import { cn } from "@/lib/utils";
+import { DISPLAY_LOCALE } from "@/lib/format";
 
 const ROLE_BADGE: Record<string, string> = {
   ADMIN:   "bg-blue-100 text-blue-700 border-blue-200",
@@ -22,7 +23,7 @@ const ROLE_BADGE: Record<string, string> = {
 };
 
 function fmtDate(iso: string) {
-  return new Date(iso).toLocaleDateString(undefined, {
+  return new Date(iso).toLocaleDateString(DISPLAY_LOCALE, {
     day: "2-digit", month: "short", year: "numeric",
   });
 }

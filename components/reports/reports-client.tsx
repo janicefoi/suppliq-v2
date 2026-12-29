@@ -12,9 +12,10 @@ import { MetricCard } from "@/components/dashboard/metric-card";
 import { VoidReceiptDialog } from "@/components/sales/void-receipt-dialog";
 import { getReportData, type ReportData, type ReportSale } from "@/lib/actions/reports";
 import { cn, formatCurrency } from "@/lib/utils";
+import { DISPLAY_LOCALE } from "@/lib/format";
 
 function fmtDateTime(iso: string) {
-  return new Date(iso).toLocaleString(undefined, {
+  return new Date(iso).toLocaleString(DISPLAY_LOCALE, {
     day: "2-digit", month: "short", year: "numeric",
     hour: "2-digit", minute: "2-digit",
   });

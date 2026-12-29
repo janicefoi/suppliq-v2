@@ -6,6 +6,7 @@ import { cache } from "react";
 import { db } from "@/lib/db";
 import { authConfig } from "./auth.config";
 import { isDemoAccount } from "@/lib/demo/demo-accounts";
+import { recordAudit } from "@/lib/audit";
 
 const CredentialsSchema = z.object({
   email: z.string().email(),
@@ -51,6 +52,19 @@ const { handlers, auth: uncachedAuth, signIn, signOut } = NextAuth({
 
         const valid = await bcrypt.compare(parsed.data.password, user.passwordHash);
         if (!valid) return null;
+
+        // Recorded here rather than in a callback: this is the only point
+        // that knows the attempt actually succeeded, for a known user, in a
+        // known organisation.
+        await recordAudit({
+          organizationId: user.organizationId,
+          userId: user.id,
+          action: "LOGIN",
+          entity: "User",
+          entityId: user.id,
+          description: `${user.name ?? user.email} signed in`,
+          metadata: { email: user.email, role: user.role },
+        });
 
         return {
           id: user.id,

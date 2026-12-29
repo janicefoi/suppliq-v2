@@ -23,6 +23,7 @@ import { HeroDashboard } from "@/components/landing/hero-dashboard";
 import { AnalysisShowcase } from "@/components/landing/analysis-showcase";
 import { SpotlightCard } from "@/components/landing/spotlight-card";
 import { Reveal } from "@/components/landing/reveal";
+import { Logo } from "@/components/ui/logo";
 
 export const metadata = {
   title: "Suppliq: operations software for multi-branch retail and wholesale",
@@ -104,10 +105,7 @@ function Navbar() {
     <header className="sticky top-0 z-50 border-b border-white/10 bg-slate-950/80 backdrop-blur-md">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
         <Link href="/" className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-500">
-            <Package className="h-5 w-5 text-white" />
-          </div>
-          <span className="text-xl font-bold tracking-tight text-white">Suppliq</span>
+          <Logo textSize="text-xl" variant="dark" />
         </Link>
 
         <nav className="hidden items-center gap-8 md:flex">
@@ -627,10 +625,7 @@ function Footer() {
         <div className="flex flex-col items-start justify-between gap-10 md:flex-row">
           <div className="max-w-xs">
             <Link href="/" className="mb-4 flex items-center gap-2.5">
-              <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-500">
-                <Package className="h-4 w-4 text-white" />
-              </div>
-              <span className="font-bold text-gray-900">Suppliq</span>
+              <Logo textSize="text-base" />
             </Link>
             <p className="text-sm text-gray-400">
               Point of sale, inventory and purchasing for multi-branch retail

@@ -6,6 +6,7 @@ import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import { checkUserLimit } from "@/lib/plan-limits";
 import { getPlanLimits } from "@/lib/constants/plans";
+import { recordAudit } from "@/lib/audit";
 import {
   CreateEmployeeSchema,
   UpdateEmployeeSchema,
@@ -111,6 +112,15 @@ export async function createEmployee(
 
     revalidatePath("/admin/employees");
     revalidatePath("/admin/branches");
+    await recordAudit({
+      organizationId: admin.organizationId,
+      userId: admin.id,
+      action: "CREATE",
+      entity: "User",
+      description: `Created account for ${parsed.data.name} (${parsed.data.email}) as ${parsed.data.role}`,
+      metadata: { email: parsed.data.email, role: parsed.data.role },
+    });
+
     return { success: true };
   } catch (err) {
     return { success: false, error: err instanceof Error ? err.message : "Failed to create employee." };
@@ -158,6 +168,16 @@ export async function updateEmployee(
 
     revalidatePath("/admin/employees");
     revalidatePath("/admin/branches");
+    await recordAudit({
+      organizationId: admin.organizationId,
+      userId: admin.id,
+      action: "UPDATE",
+      entity: "User",
+      entityId: id,
+      description: `Updated account ${parsed.data.name} (${parsed.data.email}), role ${parsed.data.role}`,
+      metadata: { email: parsed.data.email, role: parsed.data.role },
+    });
+
     return { success: true };
   } catch (err) {
     return { success: false, error: err instanceof Error ? err.message : "Failed to update employee." };
@@ -178,7 +198,7 @@ export async function toggleEmployeeActive(
 
     const employee = await db.user.findUnique({
       where: { id },
-      select: { isActive: true, organizationId: true },
+      select: { isActive: true, organizationId: true, name: true, email: true },
     });
     if (!employee || employee.organizationId !== admin.organizationId) {
       return { success: false, error: "Employee not found." };
@@ -186,6 +206,16 @@ export async function toggleEmployeeActive(
 
     await db.user.update({ where: { id }, data: { isActive: !employee.isActive } });
     revalidatePath("/admin/employees");
+    await recordAudit({
+      organizationId: admin.organizationId,
+      userId: admin.id,
+      action: "UPDATE",
+      entity: "User",
+      entityId: id,
+      description: `${employee.isActive ? "Deactivated" : "Reactivated"} account ${employee.name ?? employee.email}`,
+      metadata: { isActive: !employee.isActive },
+    });
+
     return { success: true };
   } catch (err) {
     return { success: false, error: err instanceof Error ? err.message : "Failed to update status." };
@@ -320,6 +350,16 @@ export async function resetEmployeePassword(
     await db.user.update({ where: { id }, data: { passwordHash } });
 
     revalidatePath("/admin/employees");
+    await recordAudit({
+      organizationId: admin.organizationId,
+      userId: admin.id,
+      action: "UPDATE",
+      entity: "User",
+      entityId: id,
+      description: `Reset the password for account ${id}`,
+      metadata: { passwordReset: true },
+    });
+
     return { success: true };
   } catch (err) {
     return { success: false, error: err instanceof Error ? err.message : "Failed to reset password." };

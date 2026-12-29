@@ -3,11 +3,12 @@ import Image from "next/image";
 import { auth } from "@/auth";
 import { redirect } from "next/navigation";
 import {
-  Package, ArrowRight, Target, Compass, Scale, Store, Database,
+  ArrowRight, Target, Compass, Scale, Store, Database,
   HandshakeIcon, LayoutDashboard, Sprout, ShieldCheck, Wallet, Gauge,
 } from "lucide-react";
 import { Reveal } from "@/components/landing/reveal";
 import { SpotlightCard } from "@/components/landing/spotlight-card";
+import { Logo } from "@/components/ui/logo";
 
 export const metadata = {
   title: "About Suppliq: why it exists",
@@ -56,10 +57,7 @@ function Nav() {
     <header className="sticky top-0 z-50 border-b border-white/10 bg-slate-950/80 backdrop-blur-md">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
         <Link href="/" className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-500">
-            <Package className="h-5 w-5 text-white" />
-          </div>
-          <span className="text-xl font-bold tracking-tight text-white">Suppliq</span>
+          <Logo textSize="text-xl" variant="dark" />
         </Link>
         <nav className="hidden items-center gap-8 md:flex">
           <Link href="/#analysis" className="text-sm font-medium text-white/60 hover:text-white">Analysis</Link>
@@ -427,10 +425,7 @@ function Foot() {
     <footer className="border-t border-gray-100 bg-white px-6 py-14">
       <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-6 sm:flex-row">
         <Link href="/" className="flex items-center gap-2.5">
-          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-500">
-            <Package className="h-4 w-4 text-white" />
-          </div>
-          <span className="font-bold text-gray-900">Suppliq</span>
+          <Logo textSize="text-base" />
         </Link>
         <nav className="flex flex-wrap items-center justify-center gap-6 text-sm text-gray-400">
           <Link href="/#analysis" className="hover:text-gray-700">Analysis</Link>

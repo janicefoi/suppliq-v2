@@ -14,6 +14,7 @@ import type { SupplierRow } from "@/lib/actions/suppliers";
 type Branch = { id: string; name: string };
 
 import { formatCurrency } from "@/lib/utils";
+import { DISPLAY_LOCALE } from "@/lib/format";
 
 interface PurchasesClientProps {
   orders: PurchaseOrderRow[];
@@ -33,7 +34,7 @@ const TABS = [
 type TabId = typeof TABS[number]["id"];
 
 function fmtDate(iso: string) {
-  return new Date(iso).toLocaleDateString(undefined, {
+  return new Date(iso).toLocaleDateString(DISPLAY_LOCALE, {
     day: "2-digit",
     month: "short",
     year: "numeric",
@@ -142,9 +143,9 @@ export function PurchasesClient({
           {/* Stats */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             {[
-              { icon: ShoppingBag, label: "Total orders", value: stats.totalOrders.toLocaleString() },
+              { icon: ShoppingBag, label: "Total orders", value: stats.totalOrders.toLocaleString(DISPLAY_LOCALE) },
               { icon: TrendingUp, label: "Total spend", value: formatCurrency(stats.totalSpend, currency) },
-              { icon: ShoppingBag, label: "This month", value: stats.thisMonthOrders.toLocaleString() },
+              { icon: ShoppingBag, label: "This month", value: stats.thisMonthOrders.toLocaleString(DISPLAY_LOCALE) },
               { icon: TrendingUp, label: "This month spend", value: formatCurrency(stats.thisMonthSpend, currency) },
             ].map(({ icon: Icon, label, value }) => (
               <div key={label} className="rounded-xl border border-slate-200 bg-white px-4 py-4">

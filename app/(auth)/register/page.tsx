@@ -4,9 +4,10 @@ import { useState } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Package, Check, Loader2 } from "lucide-react";
+import { Check, Loader2 } from "lucide-react";
 import { registerOrganization } from "@/lib/actions/onboarding";
 import { COUNTRIES } from "@/lib/constants/countries";
+import { Logo } from "@/components/ui/logo";
 
 const INDUSTRIES = [
   "Retail",
@@ -174,10 +175,7 @@ export default function RegisterPage() {
         {/* Wordmark */}
         <div className="flex flex-col items-center mb-8 gap-3">
           <Link href="/" className="flex items-center gap-2.5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600">
-              <Package className="h-5 w-5 text-white" />
-            </div>
-            <span className="text-2xl font-bold tracking-tight text-gray-900">Suppliq</span>
+            <Logo textSize="text-2xl" />
           </Link>
           <p className="text-sm text-gray-500">Create your organisation - free for 14 days</p>
         </div>

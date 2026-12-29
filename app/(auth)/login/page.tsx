@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, Suspense } from "react";
+import { useState, useEffect, useRef, Suspense } from "react";
 import { signIn } from "next-auth/react";
 import { Logo } from "@/components/ui/logo";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -12,9 +12,16 @@ function LoginForm() {
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
+  // Fires once per mount. Without this, React's development double-invoke
+  // signs in twice, which now writes two LOGIN rows to the audit trail for
+  // every demo visit.
+  const demoSignInStarted = useRef(false);
+
   // Auto-sign in as the demo user when ?demo=true is in the URL
   useEffect(() => {
     if (searchParams.get("demo") !== "true") return;
+    if (demoSignInStarted.current) return;
+    demoSignInStarted.current = true;
     setPending(true);
     signIn("credentials", {
       email: "demo@suppliq.com",
@@ -61,7 +68,7 @@ function LoginForm() {
 
         {/* Logo */}
         <div className="flex flex-col items-center mb-8 gap-3">
-          <Logo iconSize={24} textSize="text-2xl" />
+          <Logo textSize="text-2xl" />
           <p className="text-sm text-slate-500">
             {isLoadingDemo ? "Loading demo..." : "Sign in to continue"}
           </p>
