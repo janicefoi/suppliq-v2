@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { InlineMarkdown } from "@/components/ui/inline-markdown";
 import { useRouter } from "next/navigation";
 import {
   AlertTriangle, PackageSearch, Wifi, RefreshCw, ChevronDown, ChevronUp, Lock,
@@ -60,7 +61,7 @@ function ReasoningCell({ text }: { text: string }) {
   return (
     <div className="max-w-xs">
       <p className="text-[11px] text-slate-500 leading-relaxed">
-        {open ? text : short}
+        <InlineMarkdown text={open ? text : short} />
       </p>
       {text.length > 120 && (
         <button
