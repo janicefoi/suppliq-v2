@@ -18,20 +18,18 @@ import {
   Banknote,
   Newspaper,
   Layers,
-  Route,
   TrendingDown,
   ShieldAlert,
-  Database,
-  Calculator,
-  MessageSquareText,
   Lock,
+  FileCheck,
+  Activity,
 } from "lucide-react";
 import { FadeIn } from "@/components/landing/fade-in";
 
 export const metadata = {
-  title: "Suppliq: an ERP that explains itself",
+  title: "Suppliq: operations software for multi-branch retail and wholesale",
   description:
-    "Multi-branch inventory, point of sale and purchasing, with an AI layer that forecasts demand, flags anomalies and writes you a briefing every Monday. Free for 14 days, no card.",
+    "Point of sale, inventory and purchasing across every branch, with continuous analysis of what to reorder, what is tying up capital, and where your cash lands in 30 days. Free for 14 days.",
 };
 
 export default async function LandingPage() {
@@ -55,9 +53,9 @@ export default async function LandingPage() {
       <div className="min-h-screen bg-white text-gray-900 antialiased">
         <Navbar />
         <Hero />
-        <HowItWorks />
-        <AiLayer />
-        <Foundation />
+        <Intelligence />
+        <Platform />
+        <Trust />
         <Pricing />
         <CtaBanner />
         <Footer />
@@ -80,14 +78,14 @@ function Navbar() {
         </Link>
 
         <nav className="hidden items-center gap-8 md:flex">
-          <a href="#how" className="text-sm font-medium text-white/60 transition-colors hover:text-white">
-            How it works
-          </a>
-          <a href="#ai" className="text-sm font-medium text-white/60 transition-colors hover:text-white">
-            AI layer
+          <a href="#analysis" className="text-sm font-medium text-white/60 transition-colors hover:text-white">
+            Analysis
           </a>
           <a href="#platform" className="text-sm font-medium text-white/60 transition-colors hover:text-white">
             Platform
+          </a>
+          <a href="#trust" className="text-sm font-medium text-white/60 transition-colors hover:text-white">
+            Why trust it
           </a>
           <a href="#pricing" className="text-sm font-medium text-white/60 transition-colors hover:text-white">
             Pricing
@@ -136,17 +134,17 @@ function Hero() {
         </div>
 
         <h1 className="anim-2 mb-6 text-5xl font-bold leading-[1.08] tracking-tight text-white md:text-7xl">
-          Your ERP knows everything.{" "}
+          Run every branch{" "}
           <span className="bg-gradient-to-r from-violet-400 to-blue-400 bg-clip-text text-transparent">
-            Now make it tell you something.
+            without losing the thread.
           </span>
         </h1>
 
         <p className="anim-3 mx-auto mb-10 max-w-2xl text-lg leading-relaxed text-white/50">
-          Suppliq records every sale, purchase order and stock movement across
-          your branches, then reads that history back to you: what to reorder
-          and when, which stock is quietly eating your cash, what broke last
-          week, and where you will be in 30 days.
+          Suppliq brings point of sale, inventory and purchasing into one
+          system, then works continuously on what it records: what to reorder
+          and how much, which stock is holding your capital, what broke from
+          pattern this week, and where your cash lands thirty days out.
         </p>
 
         <div className="anim-4 flex flex-col items-center justify-center gap-3 sm:flex-row">
@@ -167,7 +165,7 @@ function Hero() {
         </div>
 
         <p className="anim-5 mt-4 text-sm text-white/25">
-          No card required · The demo needs no signup at all
+          No card required · The demo opens without an account
         </p>
       </div>
 
@@ -203,7 +201,7 @@ function Hero() {
               <div className="mb-4 flex items-center justify-between">
                 <p className="text-sm font-semibold text-white/70">Revenue, last 30 days</p>
                 <span className="rounded-md bg-violet-500/15 px-2 py-1 text-[11px] font-medium text-violet-300">
-                  AI insights active
+                  Analysis active
                 </span>
               </div>
               <div className="flex h-28 items-end gap-1">
@@ -222,9 +220,9 @@ function Hero() {
               </div>
               <div className="mt-5 space-y-2 border-t border-white/5 pt-4">
                 {[
-                  ["Reorder CAT6 cable: 14 days of cover left", "text-amber-400"],
-                  ["Sales spike: CAT6 +240%", "text-violet-400"],
-                  ["Overstock: 42 units of HDMI-2M tying up €3,100", "text-blue-400"],
+                  ["CAT6 cable: 14 days of cover left, order 240", "text-amber-400"],
+                  ["CAT6 demand up 240% against its eight-week average", "text-violet-400"],
+                  ["42 units of HDMI-2M holding €3,100 beyond useful cover", "text-blue-400"],
                 ].map(([text, color]) => (
                   <p key={text} className={`flex items-center gap-2 text-xs ${color}`}>
                     <Sparkles className="h-3 w-3 shrink-0" />
@@ -240,178 +238,82 @@ function Hero() {
   );
 }
 
-// ── How it works ───────────────────────────────────────────────────────────
+// ── Analysis ───────────────────────────────────────────────────────────────
 
-const STEPS = [
-  {
-    icon: Database,
-    tone: "bg-blue-600",
-    step: "01",
-    title: "It captures the work you already do",
-    body:
-      "Every till sale, purchase order, delivery, transfer and write-off lands in one place as you work. No separate data entry, no spreadsheet to reconcile at the end of the month. The history builds itself.",
-  },
-  {
-    icon: Calculator,
-    tone: "bg-emerald-600",
-    step: "02",
-    title: "The maths runs on that history",
-    body:
-      "Economic order quantity, reorder points, Pareto classification, demand variability, exponential smoothing. Real formulas over your real numbers, recomputed as the data changes, not estimates from a language model.",
-  },
-  {
-    icon: MessageSquareText,
-    tone: "bg-violet-600",
-    step: "03",
-    title: "Claude explains what came out",
-    body:
-      "The AI reads the computed result and writes what it means for you in plain language, with its reasoning attached. Every figure on screen traces to a calculation you could check by hand.",
-  },
-];
-
-function HowItWorks() {
-  return (
-    <section id="how" className="border-y border-gray-100 bg-slate-50 px-6 py-24">
-      <div className="mx-auto max-w-7xl">
-        <FadeIn className="mb-16 max-w-3xl">
-          <p className="mb-3 text-sm font-bold uppercase tracking-widest text-blue-600">
-            How it works
-          </p>
-          <h2 className="mb-5 text-4xl font-bold tracking-tight text-gray-900 md:text-5xl">
-            Claude explains the numbers. It never computes them.
-          </h2>
-          <p className="text-lg leading-relaxed text-gray-500">
-            That distinction is the whole design. A model asked to do arithmetic
-            will produce a confident, plausible, wrong figure, and you would have
-            no way to tell. So the figures come from code, and the AI is given
-            the much easier job it is actually good at: saying what they mean.
-          </p>
-        </FadeIn>
-
-        <div className="grid gap-6 md:grid-cols-3">
-          {STEPS.map((s, i) => (
-            <FadeIn key={s.step} delay={i * 90}>
-              <div className="h-full rounded-2xl border border-gray-200/70 bg-white p-7 shadow-sm">
-                <div className="mb-5 flex items-center justify-between">
-                  <div className={`flex h-11 w-11 items-center justify-center rounded-xl ${s.tone}`}>
-                    <s.icon className="h-5 w-5 text-white" />
-                  </div>
-                  <span className="text-2xl font-bold text-gray-200">{s.step}</span>
-                </div>
-                <h3 className="mb-3 text-lg font-bold text-gray-900">{s.title}</h3>
-                <p className="text-sm leading-relaxed text-gray-500">{s.body}</p>
-              </div>
-            </FadeIn>
-          ))}
-        </div>
-
-        <FadeIn delay={320}>
-          <div className="mt-8 flex items-start gap-3 rounded-xl border border-gray-200/70 bg-white p-5">
-            <Lock className="mt-0.5 h-4 w-4 shrink-0 text-gray-400" />
-            <p className="text-sm leading-relaxed text-gray-500">
-              <span className="font-semibold text-gray-700">Your data stays yours.</span>{" "}
-              Each business is isolated at the database level, every action is
-              written to an immutable audit log, and nothing you store is used to
-              train any model.
-            </p>
-          </div>
-        </FadeIn>
-      </div>
-    </section>
-  );
-}
-
-// ── AI layer ───────────────────────────────────────────────────────────────
-
-const AI_CAPABILITIES = [
+const ANALYSES = [
   {
     icon: TrendingUp,
     iconBg: "bg-violet-600 text-white",
-    tag: "Demand forecasting",
-    title: "Know what to order before you run out",
+    tag: "Replenishment",
+    title: "Order the right quantity, early enough to matter",
     description:
-      "Reorder alerts ranked by priority with suggested quantities, estimated days until stockout, and the reasoning behind each one. Growth shows your top 5 risks; Enterprise covers every SKU.",
-  },
-  {
-    icon: ScanSearch,
-    iconBg: "bg-red-600 text-white",
-    tag: "Anomaly detection",
-    title: "Catch problems before they escalate",
-    description:
-      "Unusual sales spikes, sudden stock drops, expense outliers and shrinkage surface the moment they appear, with severity scoring and a plain-language explanation. You find out straight away, not at month-end.",
+      "Reorder points and order quantities worked out per product and per branch from real demand, not a flat minimum someone set once. Each alert carries the days of cover you have left, the quantity to order, and the reasoning behind it.",
   },
   {
     icon: TrendingDown,
     iconBg: "bg-amber-600 text-white",
-    tag: "Overstock analysis",
-    title: "Free up capital tied in slow stock",
+    tag: "Working capital",
+    title: "Find the money sitting still",
     description:
-      "Identifies excess inventory with days-of-cover calculations, capital-tied values, and markdown or inter-branch transfer suggestions to move stock where it will actually sell.",
+      "Stock that has run past any useful level of cover is identified and priced, so excess inventory becomes a number you can act on rather than a feeling. Comes with markdown and branch-transfer options for clearing it.",
   },
   {
-    icon: Route,
-    iconBg: "bg-emerald-600 text-white",
-    tag: "Transfer recommendations",
-    title: "Balance stock across all your locations",
+    icon: ScanSearch,
+    iconBg: "bg-red-600 text-white",
+    tag: "Irregularities",
+    title: "See the week it happens, not at month end",
     description:
-      "Pinpoints which items should move between branches to prevent a stockout at one site while clearing overstock at another. Capital freed and reorder savings calculated for every suggestion.",
-  },
-  {
-    icon: Layers,
-    iconBg: "bg-indigo-600 text-white",
-    tag: "Product classification",
-    title: "Know which inventory actually drives revenue",
-    description:
-      "Pareto-ranks every SKU by revenue contribution (A/B/C) and demand volatility (X/Y/Z). See your high-value, high-risk items at a glance and apply the right replenishment strategy to each class.",
+      "Stock leaving without a sale behind it, expenses well outside their run rate, demand that breaks sharply from pattern. Each one is scored for severity and explained, while the trail is still warm enough to follow.",
   },
   {
     icon: Banknote,
     iconBg: "bg-teal-600 text-white",
-    tag: "Cash flow projection",
-    title: "See 30 days out, before it happens",
+    tag: "Cash position",
+    title: "Thirty days of visibility",
     description:
-      "Combines demand forecasts, upcoming reorder commitments and expense run rates into a daily projection, with commentary on what is driving it. Know your net cash position a month ahead.",
+      "A daily projection built from forecast demand, purchase commitments already made, and your actual expense run rate. Enough warning to move a payment, chase a debtor, or hold an order.",
+  },
+  {
+    icon: Layers,
+    iconBg: "bg-indigo-600 text-white",
+    tag: "Range performance",
+    title: "Know which lines earn their shelf",
+    description:
+      "Every product ranked on what it contributes to revenue and how steadily it sells. The combination tells you where tight replenishment pays for itself and where it is effort spent on nothing.",
   },
   {
     icon: Newspaper,
     iconBg: "bg-blue-600 text-white",
     tag: "Weekly briefing",
-    title: "Monday morning digest, written for you",
+    title: "One read, Monday morning",
     description:
-      "Every Monday, a plain-prose briefing: your top stockout risks, the biggest anomaly from last week, the supplier to watch, and one operational recommendation. Delivered in-app.",
-  },
-  {
-    icon: Sparkles,
-    iconBg: "bg-fuchsia-600 text-white",
-    tag: "Market intelligence",
-    title: "Supply chain news scored for your business",
-    description:
-      "Curated supply chain news graded for relevance to your industry and region, with live commodity prices and FX rates for your supplier currencies alongside disruption, pricing and logistics tags.",
+      "A written summary of what moved, what is at risk, which supplier needs watching, and the single thing most worth doing this week. Written for an owner, not a report you have to interpret.",
   },
 ];
 
-function AiLayer() {
+function Intelligence() {
   return (
-    <section id="ai" className="px-6 py-24">
+    <section id="analysis" className="border-y border-gray-100 bg-slate-50 px-6 py-24">
       <div className="mx-auto max-w-7xl">
         <FadeIn className="mb-16 max-w-3xl">
           <p className="mb-3 text-sm font-bold uppercase tracking-widest text-violet-600">
-            The AI layer
+            Analysis
           </p>
           <h2 className="mb-5 text-4xl font-bold tracking-tight text-gray-900 md:text-5xl">
-            Eight analyses running on your own history
+            The answers are already in your sales. Getting them out is the work.
           </h2>
           <p className="text-lg leading-relaxed text-gray-500">
-            Not a chatbot bolted onto a database. Each of these is a specific
-            question a business owner actually asks, answered from your data and
-            recomputed as it changes.
+            Every business this size is sitting on the data needed to run it
+            well. What is missing is the hours to pull it apart each week.
+            Suppliq does that continuously, on your own trading history, and
+            tells you what it found.
           </p>
         </FadeIn>
 
         <div className="grid gap-5 md:grid-cols-2">
-          {AI_CAPABILITIES.map((c, i) => (
+          {ANALYSES.map((c, i) => (
             <FadeIn key={c.tag} delay={(i % 2) * 70}>
-              <div className="group h-full rounded-2xl border border-gray-200/70 bg-white p-7 transition-all hover:border-gray-300 hover:shadow-lg">
+              <div className="h-full rounded-2xl border border-gray-200/70 bg-white p-7 transition-all hover:border-gray-300 hover:shadow-lg">
                 <div className="mb-5 flex items-center gap-3">
                   <div className={`flex h-10 w-10 items-center justify-center rounded-xl ${c.iconBg}`}>
                     <c.icon className="h-5 w-5" />
@@ -435,74 +337,141 @@ function AiLayer() {
 
 // ── Platform ───────────────────────────────────────────────────────────────
 
-const FOUNDATION_FEATURES = [
-  {
-    icon: LayoutDashboard,
-    title: "Multi-branch dashboard",
-    description: "Real-time view across every location. Filter by branch, product or date range and catch issues before they become expensive.",
-  },
+const PLATFORM_FEATURES = [
   {
     icon: ShoppingCart,
-    title: "Inventory & point of sale",
-    description: "Live stock levels, low-stock alerts, and a till that handles retail, wholesale and credit sales in one flow.",
+    title: "Point of sale",
+    description: "Retail, wholesale and credit sales in one flow, with printable receipts and live stock written down as you sell.",
+  },
+  {
+    icon: Package,
+    title: "Inventory",
+    description: "Stock levels by branch, reorder thresholds, transfers between locations, and a reason recorded against every movement.",
   },
   {
     icon: Zap,
-    title: "Purchase orders",
-    description: "Raise POs, track deliveries, match supplier invoices against received stock, and keep a clean audit trail throughout.",
+    title: "Purchasing",
+    description: "Raise orders, receive deliveries in full or in part, and match supplier invoices against what actually arrived.",
   },
   {
     icon: Users,
-    title: "Customer & supplier records",
-    description: "Credit balances, payment history and overdue invoice reminders in one place. No chasing records across three systems.",
+    title: "Customers & suppliers",
+    description: "Credit limits, outstanding balances, payment history and overdue reminders, kept against the record they belong to.",
+  },
+  {
+    icon: LayoutDashboard,
+    title: "Multi-branch",
+    description: "Every figure available per branch or combined, so you can compare locations without exporting anything.",
   },
   {
     icon: BarChart3,
-    title: "Reports",
-    description: "Sales reporting on every plan. Growth and above adds Profit & Loss and Stock Movements, with full filtering and CSV export.",
-  },
-  {
-    icon: Globe2,
-    title: "Multi-currency & multi-locale",
-    description: "EUR, GBP, USD and 15+ currencies, with regional supply chain keywords, commodity prices and FX rates tuned to your country.",
+    title: "Reporting",
+    description: "Sales, profit and loss, and stock movement, filterable by branch, product or period, and exportable to CSV.",
   },
   {
     icon: Building2,
-    title: "Role-based access",
-    description: "Admins, managers and cashiers each see exactly what they need. Permissions go down to branch level.",
+    title: "Roles & permissions",
+    description: "Owners, managers and till staff each see what their job needs, scoped down to the branch they work in.",
   },
   {
-    icon: ShieldAlert,
-    title: "Audit log",
-    description: "Immutable record of every create, update, void and login across your whole organisation. Know who did what, and when.",
+    icon: Globe2,
+    title: "Currencies & regions",
+    description: "EUR, GBP, USD and more, with tax handling and regional context that matches where you actually trade.",
   },
 ];
 
-function Foundation() {
+function Platform() {
   return (
-    <section id="platform" className="border-t border-gray-100 bg-slate-50 px-6 py-24">
+    <section id="platform" className="px-6 py-24">
       <div className="mx-auto max-w-7xl">
         <FadeIn className="mb-16 max-w-3xl">
           <p className="mb-3 text-sm font-bold uppercase tracking-widest text-blue-600">
-            The platform
+            Platform
           </p>
           <h2 className="mb-5 text-4xl font-bold tracking-tight text-gray-900 md:text-5xl">
-            A complete ERP underneath it
+            A full operations system underneath
           </h2>
           <p className="text-lg leading-relaxed text-gray-500">
-            The AI is only as good as the records beneath it, so the records
-            came first: inventory, purchasing, point of sale, people and
-            permissions, all built before a single forecast was attempted.
+            Analysis is only as good as the records beneath it, so the records
+            came first. This is a complete working system, not a reporting layer
+            bolted onto one you already pay for.
           </p>
         </FadeIn>
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {FOUNDATION_FEATURES.map((f, i) => (
+          {PLATFORM_FEATURES.map((f, i) => (
             <FadeIn key={f.title} delay={(i % 4) * 55}>
               <div className="h-full rounded-xl border border-gray-200/70 bg-white p-6 transition-all hover:shadow-md">
                 <f.icon className="mb-4 h-5 w-5 text-blue-600" />
                 <h3 className="mb-2 font-bold text-gray-900">{f.title}</h3>
                 <p className="text-sm leading-relaxed text-gray-500">{f.description}</p>
+              </div>
+            </FadeIn>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ── Trust ──────────────────────────────────────────────────────────────────
+
+const TRUST_POINTS = [
+  {
+    icon: FileCheck,
+    title: "Every figure is calculated, never estimated",
+    body:
+      "Each number comes from a defined calculation over your own records, and the reasoning is shown alongside it. Nothing on screen is a guess you cannot check.",
+  },
+  {
+    icon: Activity,
+    title: "The shop keeps trading regardless",
+    body:
+      "Analysis runs as a separate service to the system that takes your money. If it is ever unavailable, the tills, stock and orders carry on exactly as normal.",
+  },
+  {
+    icon: ShieldAlert,
+    title: "A complete audit trail",
+    body:
+      "Every sale, void, price change, stock adjustment and login is written to a permanent record showing who did it and when. Nothing is quietly editable.",
+  },
+  {
+    icon: Lock,
+    title: "Your data stays yours",
+    body:
+      "Each business is isolated from every other at the database level, and nothing you store is used to train anything or shared with anyone.",
+  },
+];
+
+function Trust() {
+  return (
+    <section id="trust" className="border-y border-gray-100 bg-slate-50 px-6 py-24">
+      <div className="mx-auto max-w-7xl">
+        <FadeIn className="mb-16 max-w-3xl">
+          <p className="mb-3 text-sm font-bold uppercase tracking-widest text-emerald-600">
+            Why trust it
+          </p>
+          <h2 className="mb-5 text-4xl font-bold tracking-tight text-gray-900 md:text-5xl">
+            Advice is worthless if you cannot check it
+          </h2>
+          <p className="text-lg leading-relaxed text-gray-500">
+            Software that tells a business what to do has to earn that
+            position. These are the commitments the system is built on, and
+            they are structural rather than promises.
+          </p>
+        </FadeIn>
+
+        <div className="grid gap-5 md:grid-cols-2">
+          {TRUST_POINTS.map((t, i) => (
+            <FadeIn key={t.title} delay={(i % 2) * 70}>
+              <div className="flex h-full items-start gap-4 rounded-2xl border border-gray-200/70 bg-white p-7">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gray-900">
+                  <t.icon className="h-5 w-5 text-white" />
+                </div>
+                <div>
+                  <h3 className="mb-2 font-bold text-gray-900">{t.title}</h3>
+                  <p className="text-sm leading-relaxed text-gray-500">{t.body}</p>
+                </div>
               </div>
             </FadeIn>
           ))}
@@ -524,8 +493,8 @@ const PLANS = [
     highlighted: false,
     features: [
       "1 branch · up to 3 users · 100 items",
+      "Point of sale, retail, wholesale and credit",
       "Inventory & stock management",
-      "Point of sale (retail, wholesale, credit)",
       "Customer & supplier records",
       "Purchase orders & expense tracking",
       "Sales reports & CSV export",
@@ -544,9 +513,9 @@ const PLANS = [
     features: [
       "Up to 3 branches · 10 users · 1,000 items",
       "Everything in Starter",
-      "P&L and Stock Movement reports",
-      "Multi-branch stock transfers",
-      "Reorder alerts (top 5 items)",
+      "Profit and loss & stock movement reports",
+      "Stock transfers between branches",
+      "Replenishment alerts, top 5 items",
       "Priority support",
     ],
     cta: "Start free trial",
@@ -556,19 +525,19 @@ const PLANS = [
     name: "Enterprise",
     price: "€199",
     period: "/month",
-    description: "Unlimited scale, full AI suite.",
+    description: "Unlimited scale, every analysis.",
     badge: null,
     highlighted: false,
     features: [
       "Unlimited branches, users and items",
       "Everything in Growth",
-      "Full reorder analysis (all items, with reasoning)",
-      "Overstock analysis & transfer recommendations",
-      "Product classification (ABC / XYZ)",
-      "Anomaly detection",
-      "30-day cash flow projection",
+      "Replenishment across the whole range",
+      "Working capital & transfer recommendations",
+      "Range performance analysis",
+      "Irregularity detection",
+      "30-day cash position",
       "Weekly briefing",
-      "Market intelligence & news feed",
+      "Market & supply chain intelligence",
     ],
     cta: "Start free trial",
     ctaHref: "/signup",
@@ -587,8 +556,8 @@ function Pricing() {
             Pick a plan, change it whenever
           </h2>
           <p className="mx-auto max-w-xl text-lg text-gray-500">
-            14 days free on every plan. No card needed to start, and nothing to
-            cancel if you walk away.
+            14 days free on every plan. No card to start, and nothing to cancel
+            if you walk away.
           </p>
         </FadeIn>
 
@@ -679,12 +648,12 @@ function CtaBanner() {
 
       <FadeIn className="relative mx-auto max-w-3xl text-center">
         <h2 className="mb-5 text-4xl font-bold tracking-tight text-white md:text-5xl">
-          Look at it before you decide
+          Judge it on real data
         </h2>
         <p className="mx-auto mb-10 max-w-xl text-lg text-white/50">
-          The demo is a real business with eight months of trading history behind
-          it, so every forecast, alert and classification on screen is computed
-          from actual data. No signup, no card, nothing to uninstall.
+          The demo is a two-branch business with eight months of trading behind
+          it, so every alert, projection and ranking on screen was computed from
+          an actual history. Nothing to install, no account, no card.
         </p>
 
         <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
@@ -723,18 +692,18 @@ function Footer() {
               <span className="font-bold text-gray-900">Suppliq</span>
             </Link>
             <p className="text-sm text-gray-400">
-              Multi-branch inventory, purchasing and point of sale, with an AI
-              layer that reads your own trading history back to you.
+              Point of sale, inventory and purchasing for multi-branch retail
+              and wholesale, with the analysis that should come with them.
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-10 sm:grid-cols-2">
+          <div className="grid grid-cols-2 gap-10">
             <div>
               <p className="mb-4 text-xs font-bold uppercase tracking-widest text-gray-400">Product</p>
               <ul className="space-y-2.5 text-sm text-gray-400">
-                <li><a href="#how" className="hover:text-gray-700">How it works</a></li>
-                <li><a href="#ai" className="hover:text-gray-700">AI layer</a></li>
+                <li><a href="#analysis" className="hover:text-gray-700">Analysis</a></li>
                 <li><a href="#platform" className="hover:text-gray-700">Platform</a></li>
+                <li><a href="#trust" className="hover:text-gray-700">Why trust it</a></li>
                 <li><a href="#pricing" className="hover:text-gray-700">Pricing</a></li>
               </ul>
             </div>
@@ -753,9 +722,7 @@ function Footer() {
           <p className="text-sm text-gray-400">
             &copy; {new Date().getFullYear()} Suppliq
           </p>
-          <p className="text-sm text-gray-400">
-            Early access. Built in the open.
-          </p>
+          <p className="text-sm text-gray-400">Early access</p>
         </div>
       </div>
     </footer>
