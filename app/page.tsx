@@ -167,7 +167,7 @@ function Hero() {
       <div className="relative mx-auto max-w-4xl text-center">
         <div className="anim-1 mb-6 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-1.5 text-sm font-medium text-white/60">
           <span className="inline-block h-2 w-2 rounded-full bg-violet-400" />
-          Built and running · early access
+          Built for multi-branch retail and wholesale
         </div>
 
         <h1 className="anim-2 mb-6 text-5xl font-bold leading-[1.08] tracking-tight text-white md:text-7xl">
@@ -347,7 +347,7 @@ const TRUST_POINTS = [
     icon: Activity,
     title: "The shop keeps trading regardless",
     body:
-      "Analysis runs as a separate service to the system that takes your money. If it is ever unavailable, the tills, stock and orders carry on exactly as normal.",
+      "Analysis runs as a separate service from the one that takes your money, so your tills, stock and orders never depend on it. Selling is never blocked by anything else.",
   },
   {
     icon: ShieldAlert,
@@ -494,8 +494,8 @@ function Pricing() {
             Pick a plan, change it whenever
           </h2>
           <p className="mx-auto max-w-xl text-lg text-gray-500">
-            14 days free on every plan. No card to start, and nothing to cancel
-            if you walk away.
+            14 days free on every plan, with every feature unlocked. No card
+            to start, and you can move between plans as you grow.
           </p>
         </FadeIn>
 
@@ -589,12 +589,12 @@ function CtaBanner() {
 
       <FadeIn className="relative mx-auto max-w-3xl text-center">
         <h2 className="mb-5 text-4xl font-bold tracking-tight text-white md:text-5xl">
-          Judge it on real data
+          See it running on a real business
         </h2>
         <p className="mx-auto mb-10 max-w-xl text-lg text-white/50">
-          The demo is a two-branch business with eight months of trading behind
-          it, so every alert, projection and ranking on screen was computed from
-          an actual history. Nothing to install, no account, no card.
+          Open a working two-branch operation and look at what it knows: what
+          to reorder, what is holding capital, what broke from pattern last
+          week. Every figure computed from its own trading history.
         </p>
 
         <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
@@ -664,7 +664,7 @@ function Footer() {
           <p className="text-sm text-gray-400">
             &copy; {new Date().getFullYear()} Suppliq
           </p>
-          <p className="text-sm text-gray-400">Early access</p>
+          <p className="text-sm text-gray-400">Built for retail and wholesale</p>
         </div>
       </div>
     </footer>

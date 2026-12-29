@@ -4,7 +4,7 @@ import { auth } from "@/auth";
 import { redirect } from "next/navigation";
 import {
   Package, ArrowRight, Target, Compass, Scale, Store, Database,
-  HandshakeIcon, LayoutDashboard,
+  HandshakeIcon, LayoutDashboard, Sprout, ShieldCheck, Wallet, Gauge,
 } from "lucide-react";
 import { Reveal } from "@/components/landing/reveal";
 import { SpotlightCard } from "@/components/landing/spotlight-card";
@@ -43,7 +43,7 @@ export default async function AboutPage() {
         <MissionVision />
         <TheGap />
         <Principles />
-        <Status />
+        <Commitments />
         <Cta />
         <Foot />
       </div>
@@ -241,7 +241,7 @@ const PRINCIPLES = [
     icon: Store,
     title: "The shop comes first",
     body:
-      "Analysis is useful. Taking money is essential. The two run as separate services so that the till, stock and orders never depend on the clever part being available.",
+      "Analysis is valuable. Taking money is essential. The two run as separate services, so selling is never held up by anything running alongside it.",
   },
   {
     icon: Database,
@@ -292,50 +292,96 @@ function Principles() {
   );
 }
 
-function Status() {
+const COMMITMENTS = [
+  {
+    icon: Sprout,
+    tone: "from-emerald-500 to-emerald-700",
+    label: "Growth",
+    title: "Grow without losing your grip on it",
+    body:
+      "A second branch should double your turnover, not your guesswork. Suppliq keeps every location on one set of numbers, so expanding adds revenue instead of blind spots.",
+  },
+  {
+    icon: ShieldCheck,
+    tone: "from-blue-500 to-blue-700",
+    label: "Protection",
+    title: "Catch losses while they are still small",
+    body:
+      "Shrinkage, mispriced lines and expenses drifting out of range are found the week they happen. A problem caught in days costs a fraction of the same problem found at year end.",
+  },
+  {
+    icon: Wallet,
+    tone: "from-violet-500 to-violet-700",
+    label: "Cash",
+    title: "Put your capital back to work",
+    body:
+      "Money buried in stock that will not sell for a year is money you cannot spend on stock that sells this month. We find it, price it, and tell you how to move it.",
+  },
+  {
+    icon: Gauge,
+    tone: "from-amber-500 to-amber-700",
+    label: "Confidence",
+    title: "Decide on evidence, not instinct",
+    body:
+      "Every recommendation arrives with the figures behind it and the reasoning spelled out, so you can act on it quickly or disagree with it on the merits. Both beat guessing.",
+  },
+];
+
+function Commitments() {
   return (
     <section className="bg-slate-50 px-6 py-24">
-      <div className="mx-auto grid max-w-7xl items-center gap-14 lg:grid-cols-[1.1fr_minmax(0,0.9fr)]">
-        <Reveal direction="left">
-          <p className="mb-3 text-sm font-bold uppercase tracking-widest text-emerald-600">Where it is today</p>
-          <h2 className="mb-6 text-3xl font-bold tracking-tight text-gray-900 md:text-4xl">
-            Built, running, and honest about being early
-          </h2>
-          <p className="mb-5 text-lg leading-relaxed text-gray-500">
-            Suppliq is a working system, not a prototype and not a landing page
-            waiting for a product. Point of sale, inventory, purchasing,
-            multi-branch operations, roles and reporting are all complete and
-            in use against real trading data.
-          </p>
-          <p className="mb-8 text-lg leading-relaxed text-gray-500">
-            It is also early. It has no customer logos to show you and will not
-            pretend otherwise. What it has is a demo with months of trading
-            history behind it, which you can open right now and judge on its
-            own terms.
-          </p>
-          <Link
-            href="/login?demo=true"
-            className="group inline-flex items-center gap-2 rounded-xl bg-gray-900 px-6 py-3 text-sm font-semibold text-white transition-all hover:bg-gray-800"
-          >
-            <LayoutDashboard className="h-4 w-4" />
-            Open the live demo
-            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-          </Link>
-        </Reveal>
+      <div className="mx-auto max-w-7xl">
+        <div className="mb-16 grid items-center gap-12 lg:grid-cols-[1.15fr_minmax(0,0.85fr)]">
+          <Reveal direction="left">
+            <p className="mb-3 text-sm font-bold uppercase tracking-widest text-emerald-600">
+              Our commitment
+            </p>
+            <h2 className="mb-5 text-3xl font-bold tracking-tight text-gray-900 md:text-4xl">
+              Four promises to every business that runs on Suppliq
+            </h2>
+            <p className="text-lg leading-relaxed text-gray-500">
+              A system like this earns its place by changing outcomes, not by
+              adding screens. These are the outcomes we hold ourselves to, and
+              the reason every feature either serves one of them or does not
+              get built.
+            </p>
+          </Reveal>
+          <Reveal direction="scale" delay={120}>
+            <div className="relative">
+              <div className="absolute -inset-4 -z-10 rounded-3xl bg-gradient-to-br from-emerald-100/60 to-blue-100/40 blur-2xl" />
+              <Image
+                src="/img/ledger.svg"
+                alt="A permanent record of every movement"
+                width={480}
+                height={360}
+                className="w-full"
+                unoptimized
+              />
+            </div>
+          </Reveal>
+        </div>
 
-        <Reveal direction="scale" delay={120}>
-          <div className="relative">
-            <div className="absolute -inset-4 -z-10 rounded-3xl bg-gradient-to-br from-emerald-100/50 to-blue-100/40 blur-2xl" />
-            <Image
-              src="/img/ledger.svg"
-              alt="A permanent record of every movement"
-              width={480}
-              height={360}
-              className="w-full"
-              unoptimized
-            />
-          </div>
-        </Reveal>
+        <div className="grid gap-5 md:grid-cols-2">
+          {COMMITMENTS.map((c, i) => (
+            <Reveal key={c.label} direction="up" delay={(i % 2) * 90} className="h-full">
+              <SpotlightCard
+                glow="16,185,129"
+                className="flex h-full flex-col rounded-2xl border border-gray-200/70 bg-white p-8 hover:-translate-y-1 hover:border-emerald-200 hover:shadow-lg hover:shadow-emerald-500/5"
+              >
+                <span className={`mb-6 flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br ${c.tone} transition-transform duration-300 group-hover:scale-110`}>
+                  <c.icon className="h-6 w-6 text-white" />
+                </span>
+                <p className="mb-2 text-xs font-bold uppercase tracking-widest text-gray-400">
+                  {c.label}
+                </p>
+                <h3 className="mb-3 text-xl font-bold tracking-tight text-gray-900">
+                  {c.title}
+                </h3>
+                <p className="text-sm leading-relaxed text-gray-500">{c.body}</p>
+              </SpotlightCard>
+            </Reveal>
+          ))}
+        </div>
       </div>
     </section>
   );
@@ -355,11 +401,11 @@ function Cta() {
       </div>
       <Reveal className="relative mx-auto max-w-3xl text-center">
         <h2 className="mb-5 text-4xl font-bold tracking-tight text-white md:text-5xl">
-          Start where it costs you nothing
+          Put it to work on your own numbers
         </h2>
         <p className="mx-auto mb-10 max-w-xl text-lg text-white/50">
-          Open the demo and press on it, or start a trial and put your own
-          numbers in. Neither asks for a card.
+          Open the demo to see how it reads a live business, or start a trial
+          and point it at yours. Fourteen days, every feature, no card.
         </p>
         <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
           <Link href="/login?demo=true" className="flex items-center gap-2 rounded-xl bg-white px-8 py-3.5 text-base font-semibold text-slate-900 transition-all hover:bg-gray-100">
