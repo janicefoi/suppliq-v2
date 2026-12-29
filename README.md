@@ -277,9 +277,6 @@ The choices that shaped the codebase, and the reasoning behind them.
 | `doctor` | Checks environment variables, database reachability, whether the schema is applied, and whether the demo account is intact. Runs against local or, given a remote URL, production. |
 | `db:push-prod` | Applies the schema to a remote database without editing `.env`, normalising the shell-quoting artefacts that otherwise surface as an opaque Prisma `P1013`. |
 | `db:seed-prod` | Runs all five seed scripts in dependency order against an explicitly named remote database. Refuses to run against localhost. |
-| `db:shift-dates` | Rolls the seeded demo history forward so it always ends today. Idempotent and transactional. |
-
-**The demo keeps itself current.** Seeded data goes stale the moment it stops being reseeded, and a demo showing no sales for three days is worse than no demo. A daily cron rolls the entire sales history forward so the newest sale always lands on today, then triggers a forecast run. Whoever opens the link sees live figures, whatever day they arrive.
 
 ---
 
