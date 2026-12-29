@@ -23,6 +23,15 @@ import {
 } from "lucide-react";
 import type { Plan } from "@/lib/plans";
 
+/**
+ * Sidebar sections. Twenty-one links in one flat list is a wall, and the
+ * things people reach for hourly sit next to things they open once a month.
+ * Grouping costs nothing and makes the list scannable.
+ */
+export type NavGroup = "Operate" | "Analyse" | "Administer";
+
+export const NAV_GROUP_ORDER: NavGroup[] = ["Operate", "Analyse", "Administer"];
+
 export interface NavItem {
   label: string;
   href: string;
@@ -30,6 +39,8 @@ export interface NavItem {
   roles: string[];
   /** Minimum plan required to see this item. Defaults to "STARTER" (always visible). */
   minPlan?: Plan;
+  /** Section heading. Dashboard is deliberately ungrouped and sits on top. */
+  group?: NavGroup;
 }
 
 export const NAV_ITEMS: NavItem[] = [
@@ -44,48 +55,56 @@ export const NAV_ITEMS: NavItem[] = [
     href: "/pos",
     icon: ShoppingCart,
     roles: ["MANAGER", "CASHIER"],
+    group: "Operate",
   },
   {
     label: "Inventory",
     href: "/inventory",
     icon: Package,
     roles: ["ADMIN", "MANAGER", "CASHIER"],
+    group: "Operate",
   },
   {
     label: "Customers",
     href: "/customers",
     icon: Users,
     roles: ["ADMIN", "MANAGER", "CASHIER"],
+    group: "Operate",
   },
   {
     label: "Suppliers",
     href: "/suppliers",
     icon: Truck,
     roles: ["ADMIN", "MANAGER", "CASHIER"],
+    group: "Operate",
   },
   {
     label: "Purchases",
     href: "/purchases",
     icon: ShoppingBag,
     roles: ["ADMIN", "MANAGER"],
+    group: "Operate",
   },
   {
     label: "Transfers",
     href: "/transfers",
     icon: ArrowLeftRight,
     roles: ["ADMIN", "MANAGER"],
+    group: "Operate",
   },
   {
     label: "Expenses",
     href: "/expenses",
     icon: Receipt,
     roles: ["ADMIN", "MANAGER"],
+    group: "Operate",
   },
   {
     label: "Reports",
     href: "/reports",
     icon: BarChart3,
     roles: ["ADMIN", "MANAGER"],
+    group: "Analyse",
   },
   {
     label: "Reorder Alerts",
@@ -93,6 +112,7 @@ export const NAV_ITEMS: NavItem[] = [
     icon: PackageSearch,
     roles: ["ADMIN", "MANAGER"],
     minPlan: "GROWTH",
+    group: "Analyse",
   },
   {
     label: "Overstock",
@@ -100,6 +120,7 @@ export const NAV_ITEMS: NavItem[] = [
     icon: TrendingDown,
     roles: ["ADMIN", "MANAGER"],
     minPlan: "ENTERPRISE",
+    group: "Analyse",
   },
   {
     label: "Transfer Hints",
@@ -107,6 +128,7 @@ export const NAV_ITEMS: NavItem[] = [
     icon: Route,
     roles: ["ADMIN", "MANAGER"],
     minPlan: "ENTERPRISE",
+    group: "Analyse",
   },
   {
     // "ABC analysis" is the textbook name and means nothing to a shopkeeper,
@@ -117,6 +139,7 @@ export const NAV_ITEMS: NavItem[] = [
     icon: Layers,
     roles: ["ADMIN", "MANAGER"],
     minPlan: "ENTERPRISE",
+    group: "Analyse",
   },
   {
     label: "Anomaly Alerts",
@@ -124,6 +147,7 @@ export const NAV_ITEMS: NavItem[] = [
     icon: ShieldAlert,
     roles: ["ADMIN", "MANAGER"],
     minPlan: "ENTERPRISE",
+    group: "Analyse",
   },
   {
     label: "Cash Flow",
@@ -131,6 +155,7 @@ export const NAV_ITEMS: NavItem[] = [
     icon: Banknote,
     roles: ["ADMIN", "MANAGER"],
     minPlan: "ENTERPRISE",
+    group: "Analyse",
   },
   {
     label: "AI Briefing",
@@ -138,6 +163,7 @@ export const NAV_ITEMS: NavItem[] = [
     icon: Newspaper,
     roles: ["ADMIN"],
     minPlan: "ENTERPRISE",
+    group: "Analyse",
   },
   {
     label: "Market",
@@ -145,24 +171,28 @@ export const NAV_ITEMS: NavItem[] = [
     icon: Globe,
     roles: ["ADMIN", "MANAGER"],
     minPlan: "ENTERPRISE",
+    group: "Analyse",
   },
   {
     label: "Employees",
     href: "/admin/employees",
     icon: UserCog,
     roles: ["ADMIN"],
+    group: "Administer",
   },
   {
     label: "Audit Log",
     href: "/admin/audit-log",
     icon: ClipboardList,
     roles: ["ADMIN"],
+    group: "Administer",
   },
   {
     label: "Branches",
     href: "/admin/branches",
     icon: GitBranch,
     roles: ["ADMIN"],
+    group: "Administer",
   },
 ];
 

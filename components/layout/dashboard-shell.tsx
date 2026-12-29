@@ -132,7 +132,7 @@ export function DashboardShell({ user, isDemo, lowStockCount, children }: Dashbo
       />
 
       {/* Offset main content by sidebar width on desktop */}
-      <div className="md:pl-60 flex flex-col min-h-screen">
+      <div className="md:pl-64 flex flex-col min-h-screen">
         {isDemo && <DemoBanner />}
         {showTrial && <TrialBanner trialEndsAt={user.trialEndsAt!} />}
         <TopBar
