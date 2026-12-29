@@ -130,6 +130,7 @@ export async function createSupplier(
 ): Promise<{ success: true } | { success: false; error: string }> {
   const session = await auth();
   if (!session?.user?.id) return { success: false, error: "Unauthorized" };
+  if (session.user.isDemo) return { success: false, error: "Demo accounts are read-only. Sign up to save your own data." };
   const orgId = session.user.organizationId;
 
   const parsed = SupplierSchema.safeParse(data);
@@ -165,6 +166,7 @@ export async function updateSupplier(
 ): Promise<{ success: true } | { success: false; error: string }> {
   const session = await auth();
   if (!session?.user?.id) return { success: false, error: "Unauthorized" };
+  if (session.user.isDemo) return { success: false, error: "Demo accounts are read-only. Sign up to save your own data." };
   if (session.user.role === "CASHIER") return { success: false, error: "You don't have permission to edit suppliers." };
   const orgId = session.user.organizationId;
 
@@ -207,6 +209,7 @@ export async function recordPurchaseOrder(
 ): Promise<{ success: true } | { success: false; error: string }> {
   const session = await auth();
   if (!session?.user?.id) return { success: false, error: "Unauthorized" };
+  if (session.user.isDemo) return { success: false, error: "Demo accounts are read-only. Sign up to save your own data." };
   if (session.user.role === "CASHIER") return { success: false, error: "You don't have permission to record purchase orders." };
   const orgId = session.user.organizationId;
 
@@ -302,6 +305,7 @@ export async function importSuppliers(
 ): Promise<CsvImportResult> {
   const session = await auth();
   if (!session?.user?.id) return { imported: 0, skipped: [{ row: 0, value: "", reason: "Unauthorized" }] };
+  if (session.user.isDemo) return { imported: 0, skipped: [{ row: 0, value: "", reason: "Demo accounts are read-only. Sign up to save your own data." }] };
   const orgId = session.user.organizationId;
 
   const existingPhones = new Set(
