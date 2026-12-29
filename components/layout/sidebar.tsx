@@ -24,7 +24,10 @@ interface SidebarUser {
 
 interface SidebarProps {
   user: SidebarUser;
+  /** The billing plan, shown on the badge. */
   plan?: string;
+  /** The plan to unlock navigation by: ENTERPRISE while a trial is running. */
+  accessPlan?: string;
   mobileOpen: boolean;
   onMobileClose: () => void;
 }
@@ -54,10 +57,12 @@ function roleBadgeClass(role: string) {
 function SidebarContent({
   user,
   plan = "STARTER",
+  accessPlan,
   onNavClick,
 }: {
   user: SidebarUser;
   plan?: string;
+  accessPlan?: string;
   onNavClick?: () => void;
 }) {
   const pathname = usePathname();
@@ -74,7 +79,7 @@ function SidebarContent({
   const visibleLinks = NAV_ITEMS.filter(
     (item) =>
       item.roles.includes(user.role) &&
-      planAtLeast(plan, (item.minPlan ?? "STARTER") as Plan)
+      planAtLeast(accessPlan ?? plan, (item.minPlan ?? "STARTER") as Plan)
   );
 
   return (
@@ -191,7 +196,7 @@ function SidebarContent({
 }
 
 // ── Sidebar (desktop + mobile Sheet) ──────────────────────────────────────
-export function Sidebar({ user, plan, mobileOpen, onMobileClose }: SidebarProps) {
+export function Sidebar({ user, plan, accessPlan, mobileOpen, onMobileClose }: SidebarProps) {
   return (
     <>
       {/* Desktop - fixed left */}
@@ -199,7 +204,7 @@ export function Sidebar({ user, plan, mobileOpen, onMobileClose }: SidebarProps)
         className="hidden md:flex flex-col fixed inset-y-0 left-0 w-60 z-30"
         style={{ background: "hsl(var(--sidebar-background))" }}
       >
-        <SidebarContent user={user} plan={plan} />
+        <SidebarContent user={user} plan={plan} accessPlan={accessPlan} />
       </aside>
 
       {/* Mobile - Sheet */}
@@ -209,7 +214,7 @@ export function Sidebar({ user, plan, mobileOpen, onMobileClose }: SidebarProps)
           className="w-60 p-0 border-r-0"
           style={{ background: "hsl(var(--sidebar-background))" }}
         >
-          <SidebarContent user={user} plan={plan} onNavClick={onMobileClose} />
+          <SidebarContent user={user} plan={plan} accessPlan={accessPlan} onNavClick={onMobileClose} />
         </SheetContent>
       </Sheet>
     </>

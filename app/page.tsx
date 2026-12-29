@@ -430,7 +430,7 @@ const PLANS = [
     badge: null,
     highlighted: false,
     features: [
-      "1 branch · up to 3 users · 100 items",
+      "1 branch · up to 3 users · 1,000 items",
       "Point of sale, retail, wholesale and credit",
       "Inventory & stock management",
       "Customer & supplier records",

@@ -5,8 +5,14 @@
  * GROWTH     — + P&L + Stock Movements reports, + Reorder Alerts (top 5, no reasoning).
  * ENTERPRISE — + all AI modules with full Claude reasoning.
  *
- * Use `canAccess(session.user.plan, feature)` in server pages to gate access.
- * Use `planAtLeast` when you need to compare two plans directly.
+ * Use `canAccess(session.user.plan, feature, session.user.trialEndsAt)` in
+ * server pages to gate access. Use `planAtLeast` to compare two plans, and
+ * `effectivePlan` where a component is handed a plan to filter by.
+ *
+ * A company on trial gets everything. New organisations are created on
+ * STARTER with trialEndsAt set 14 days out, so gating on the stored plan
+ * alone locked every AI page for the whole trial while the site promised the
+ * opposite. The trial is the only chance to show what the paid plans do.
  */
 
 export type Plan = "STARTER" | "GROWTH" | "ENTERPRISE";
@@ -19,6 +25,19 @@ const PLAN_RANK: Record<Plan, number> = {
 
 export function planAtLeast(userPlan: string, required: Plan): boolean {
   return (PLAN_RANK[userPlan as Plan] ?? 0) >= PLAN_RANK[required];
+}
+
+/**
+ * The plan to gate on: the billing plan, or ENTERPRISE while a trial is still
+ * running. Billing screens should keep using the stored plan, so that what a
+ * company is charged for stays visible and honest.
+ */
+export function effectivePlan(userPlan: string, trialEndsAt?: string | Date | null): Plan {
+  if (trialEndsAt) {
+    const endsAt = trialEndsAt instanceof Date ? trialEndsAt : new Date(trialEndsAt);
+    if (!Number.isNaN(endsAt.getTime()) && endsAt.getTime() > Date.now()) return "ENTERPRISE";
+  }
+  return (PLAN_RANK[userPlan as Plan] === undefined ? "STARTER" : userPlan) as Plan;
 }
 
 // Feature key → minimum plan required
@@ -41,8 +60,12 @@ export const PLAN_FEATURES = {
 
 export type FeatureKey = keyof typeof PLAN_FEATURES;
 
-export function canAccess(userPlan: string, feature: FeatureKey): boolean {
-  return planAtLeast(userPlan, PLAN_FEATURES[feature]);
+export function canAccess(
+  userPlan: string,
+  feature: FeatureKey,
+  trialEndsAt?: string | Date | null
+): boolean {
+  return planAtLeast(effectivePlan(userPlan, trialEndsAt), PLAN_FEATURES[feature]);
 }
 
 // Human-readable plan names for UI copy

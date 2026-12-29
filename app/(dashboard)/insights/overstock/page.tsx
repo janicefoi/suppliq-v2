@@ -44,7 +44,7 @@ export default async function OverstockPage() {
   if (!session?.user?.id) redirect("/login");
   if (session.user.role === "CASHIER") redirect("/dashboard");
 
-  if (!canAccess(session.user.plan, "ai_overstock")) {
+  if (!canAccess(session.user.plan, "ai_overstock", session.user.trialEndsAt)) {
     return <UpgradePrompt feature="Overstock Analysis" requiredPlan="ENTERPRISE" currentPlan={session.user.plan} />;
   }
 

@@ -1,8 +1,13 @@
 // Plan definitions and hard limits enforced server-side.
 // null means unlimited.
+//
+// Starter allows 1000 items. It was 100, which no real shop fits inside: the
+// demo catalogue alone is 158. A cap the target customer cannot live within
+// makes the cheapest plan a trailer for the next one rather than a plan, so
+// Starter is separated from Growth by branches and users, not by shelf space.
 
 export const PLAN_LIMITS = {
-  STARTER:    { branches: 1,    users: 3,    items: 100 },
+  STARTER:    { branches: 1,    users: 3,    items: 1000 },
   GROWTH:     { branches: 3,    users: 10,   items: 1000 },
   ENTERPRISE: { branches: null, users: null, items: null },
 } as const;

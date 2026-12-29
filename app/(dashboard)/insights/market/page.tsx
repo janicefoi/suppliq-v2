@@ -40,7 +40,7 @@ export default async function MarketPage() {
   if (!session?.user?.id) redirect("/login");
   if (session.user.role === "CASHIER") redirect("/dashboard");
 
-  if (!canAccess(session.user.plan, "ai_market")) {
+  if (!canAccess(session.user.plan, "ai_market", session.user.trialEndsAt)) {
     return <UpgradePrompt feature="Market Intelligence" requiredPlan="ENTERPRISE" currentPlan={session.user.plan} />;
   }
 

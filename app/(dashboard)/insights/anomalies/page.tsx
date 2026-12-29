@@ -26,7 +26,7 @@ export default async function AnomaliesPage() {
   if (!session?.user?.id) redirect("/login");
   if (session.user.role === "CASHIER") redirect("/dashboard");
 
-  if (!canAccess(session.user.plan, "ai_anomalies")) {
+  if (!canAccess(session.user.plan, "ai_anomalies", session.user.trialEndsAt)) {
     return <UpgradePrompt feature="Anomaly Alerts" requiredPlan="ENTERPRISE" currentPlan={session.user.plan} />;
   }
 

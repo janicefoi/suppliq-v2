@@ -37,7 +37,7 @@ export default async function BriefingPage({
   if (!session?.user?.id) redirect("/login");
   if (session.user.role === "CASHIER") redirect("/dashboard");
 
-  if (!canAccess(session.user.plan, "ai_briefing")) {
+  if (!canAccess(session.user.plan, "ai_briefing", session.user.trialEndsAt)) {
     return <UpgradePrompt feature="AI Weekly Briefing" requiredPlan="ENTERPRISE" currentPlan={session.user.plan} />;
   }
 

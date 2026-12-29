@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { getBranches } from "@/lib/actions/branches";
 import { ReportTabs } from "@/components/reports/report-tabs";
+import { effectivePlan } from "@/lib/plans";
 
 export const metadata = { title: "Reports | Suppliq" };
 
@@ -22,7 +23,7 @@ export default async function ReportsPage() {
         role={role}
         branches={branches}
         currency={session?.user?.currency ?? "EUR"}
-        plan={session?.user?.plan ?? "STARTER"}
+        plan={effectivePlan(session?.user?.plan ?? "STARTER", session?.user?.trialEndsAt)}
       />
     </div>
   );
