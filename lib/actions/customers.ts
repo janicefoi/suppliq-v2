@@ -220,6 +220,7 @@ export async function recordCreditPayment(
 ): Promise<{ success: true } | { success: false; error: string }> {
   const session = await auth();
   if (!session?.user?.id) return { success: false, error: "Unauthorized" };
+  if (session.user.isDemo) return { success: false, error: "Demo accounts are read-only. Sign up to save your own data." };
   const orgId = session.user.organizationId;
 
   if (amount <= 0) return { success: false, error: "Amount must be greater than zero." };

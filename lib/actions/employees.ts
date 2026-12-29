@@ -28,7 +28,11 @@ export type EmployeeRow = {
 
 // ── Guard ─────────────────────────────────────────────────────────────────
 
-async function requireAdmin() {
+const DEMO_ERROR = "Demo accounts are read-only. Sign up to save your own data.";
+
+// Read access. Demo sessions pass: browsing the data is the whole
+// point of the public demo.
+async function requireAdminRead() {
   const session = await auth();
   if (!session?.user?.id || session.user.role !== "ADMIN") {
     throw new Error("Unauthorized");
@@ -36,10 +40,19 @@ async function requireAdmin() {
   return session.user;
 }
 
+// Write access. Every mutating action in this file goes through here, so
+// a newly added action is demo-safe by default instead of depending on
+// someone remembering to add a check.
+async function requireAdmin() {
+  const user = await requireAdminRead();
+  if (user.isDemo) throw new Error(DEMO_ERROR);
+  return user;
+}
+
 // ── Get employees ─────────────────────────────────────────────────────────
 
 export async function getEmployees(): Promise<EmployeeRow[]> {
-  const admin = await requireAdmin();
+  const admin = await requireAdminRead();
 
   const employees = await db.user.findMany({
     where: { organizationId: admin.organizationId },

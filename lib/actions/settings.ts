@@ -83,6 +83,7 @@ export async function getOrgDetail(): Promise<OrgDetail | null> {
 export async function updateOrganization(data: OrgInput): Promise<ActionResult> {
   const session = await auth();
   if (!session?.user?.id) return { success: false, error: "Unauthorized" };
+  if (session.user.isDemo) return { success: false, error: "Demo accounts are read-only. Sign up to save your own data." };
   if (session.user.role !== "ADMIN") {
     return { success: false, error: "Only admins can update organization settings." };
   }
@@ -144,6 +145,7 @@ export async function getProfile(): Promise<UserProfile | null> {
 export async function updateProfile(data: ProfileInput): Promise<ActionResult> {
   const session = await auth();
   if (!session?.user?.id) return { success: false, error: "Unauthorized" };
+  if (session.user.isDemo) return { success: false, error: "Demo accounts are read-only. Sign up to save your own data." };
 
   const parsed = ProfileSchema.safeParse(data);
   if (!parsed.success) return { success: false, error: parsed.error.errors[0].message };
@@ -171,6 +173,7 @@ export async function updateProfile(data: ProfileInput): Promise<ActionResult> {
 export async function changePassword(data: PasswordInput): Promise<ActionResult> {
   const session = await auth();
   if (!session?.user?.id) return { success: false, error: "Unauthorized" };
+  if (session.user.isDemo) return { success: false, error: "Demo accounts are read-only. Sign up to save your own data." };
 
   const parsed = PasswordSchema.safeParse(data);
   if (!parsed.success) return { success: false, error: parsed.error.errors[0].message };
