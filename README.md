@@ -66,7 +66,6 @@ flowchart TB
     DB[("PostgreSQL · Neon")]
     CL["Claude API<br/>narrative reasoning"]
     ST["Stripe"]
-    CR["Vercel Cron · daily"]
 
     B --> MW --> RSC
     RSC -->|"reads and writes"| DB
@@ -74,7 +73,6 @@ flowchart TB
     OPT & FC & AN & INT -->|"read · write forecasts"| DB
     OPT & FC & AN & INT -.->|"explanations only"| CL
     ST -->|"webhook"| RSC
-    CR -->|"refresh demo · run forecasts"| RSC
 ```
 
 **The Next.js app owns every business write.** The Python service reads the same Postgres directly and writes only to the `forecasts` table. That keeps the ownership boundary unambiguous and avoids building a synchronisation layer that would then have to be kept correct forever.
