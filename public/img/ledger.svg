@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360" fill="none" role="img" aria-label="A permanent record of every movement">
+  <defs>
+    <linearGradient id="lg-a" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1e293b"/><stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="lg-b" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#34d399"/><stop offset="100%" stop-color="#3b82f6"/>
+    </linearGradient>
+  </defs>
+
+  <g>
+    <rect x="52"  y="214" width="340" height="96" rx="14" fill="url(#lg-a)" opacity=".28"/>
+    <rect x="68"  y="150" width="340" height="96" rx="14" fill="url(#lg-a)" opacity=".55"/>
+    <rect x="84"  y="78"  width="340" height="104" rx="14" fill="url(#lg-a)"/>
+  </g>
+
+  <g>
+    <rect x="104" y="100" width="92" height="9" rx="4.5" fill="#fff" opacity=".82"/>
+    <rect x="104" y="120" width="190" height="7" rx="3.5" fill="#fff" opacity=".30"/>
+    <rect x="104" y="137" width="150" height="7" rx="3.5" fill="#fff" opacity=".20"/>
+    <rect x="104" y="154" width="120" height="7" rx="3.5" fill="#fff" opacity=".14"/>
+    <rect x="352" y="98"  width="52" height="22" rx="11" fill="url(#lg-b)" opacity=".92"/>
+  </g>
+
+  <g stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity=".95">
+    <path d="M362 106l5 5 9-10"/>
+  </g>
+</svg>

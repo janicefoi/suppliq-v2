@@ -2,6 +2,8 @@
 
 // Edge-safe config - no Prisma, no Node-only modules.
 // Used by middleware to verify JWT and enforce route guards.
+const PUBLIC_PATHS = new Set(["/", "/about", "/register"]);
+
 export const authConfig: NextAuthConfig = {
   secret: process.env.AUTH_SECRET ?? process.env.NEXTAUTH_SECRET,
   pages: {
@@ -23,8 +25,12 @@ export const authConfig: NextAuthConfig = {
       // these too; this is the second line of defence.
       if (path.startsWith("/api/webhooks") || path.startsWith("/api/cron")) return true;
 
-      // Public marketing pages - always accessible
-      if (path === "/" || path === "/register") return true;
+      // Public marketing pages - always accessible. Kept as a list because
+      // the previous inline check silently made every new marketing page
+      // login-only: anything not named here falls through to the catch-all
+      // below and redirects to /login, which is a broken page rather than an
+      // obvious error.
+      if (PUBLIC_PATHS.has(path)) return true;
 
       // Auth pages: bounce already-authenticated users to dashboard
       if (path === "/login" || path === "/signup") {

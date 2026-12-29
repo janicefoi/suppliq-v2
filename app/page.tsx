@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { auth } from "@/auth";
 import { redirect } from "next/navigation";
 import {
@@ -21,6 +22,7 @@ import { FadeIn } from "@/components/landing/fade-in";
 import { HeroDashboard } from "@/components/landing/hero-dashboard";
 import { AnalysisShowcase } from "@/components/landing/analysis-showcase";
 import { SpotlightCard } from "@/components/landing/spotlight-card";
+import { Reveal } from "@/components/landing/reveal";
 
 export const metadata = {
   title: "Suppliq: operations software for multi-branch retail and wholesale",
@@ -118,6 +120,9 @@ function Navbar() {
           <a href="#trust" className="text-sm font-medium text-white/60 transition-colors hover:text-white">
             Why trust it
           </a>
+          <Link href="/about" className="text-sm font-medium text-white/60 transition-colors hover:text-white">
+            About
+          </Link>
           <a href="#pricing" className="text-sm font-medium text-white/60 transition-colors hover:text-white">
             Pricing
           </a>
@@ -282,19 +287,34 @@ function Platform() {
   return (
     <section id="platform" className="px-6 py-24">
       <div className="mx-auto max-w-7xl">
-        <FadeIn className="mb-16 max-w-3xl">
-          <p className="mb-3 text-sm font-bold uppercase tracking-widest text-blue-600">
-            Platform
-          </p>
-          <h2 className="mb-5 text-4xl font-bold tracking-tight text-gray-900 md:text-5xl">
-            A full operations system underneath
-          </h2>
-          <p className="text-lg leading-relaxed text-gray-500">
-            Analysis is only as good as the records beneath it, so the records
-            came first. This is a complete working system, not a reporting layer
-            bolted onto one you already pay for.
-          </p>
-        </FadeIn>
+        <div className="mb-16 grid items-center gap-12 lg:grid-cols-[1.15fr_minmax(0,0.85fr)]">
+          <Reveal direction="left">
+            <p className="mb-3 text-sm font-bold uppercase tracking-widest text-blue-600">
+              Platform
+            </p>
+            <h2 className="mb-5 text-4xl font-bold tracking-tight text-gray-900 md:text-5xl">
+              A full operations system underneath
+            </h2>
+            <p className="text-lg leading-relaxed text-gray-500">
+              Analysis is only as good as the records beneath it, so the records
+              came first. This is a complete working system, not a reporting layer
+              bolted onto one you already pay for.
+            </p>
+          </Reveal>
+          <Reveal direction="right" delay={120}>
+            <div className="relative">
+              <div className="absolute -inset-6 -z-10 rounded-full bg-gradient-to-br from-blue-100/70 to-violet-100/50 blur-2xl" />
+              <Image
+                src="/img/network.svg"
+                alt="Several branches feeding one system"
+                width={560}
+                height={400}
+                className="w-full"
+                unoptimized
+              />
+            </div>
+          </Reveal>
+        </div>
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {PLATFORM_FEATURES.map((f, i) => (
@@ -347,7 +367,8 @@ function Trust() {
   return (
     <section id="trust" className="border-y border-gray-100 bg-slate-50 px-6 py-24">
       <div className="mx-auto max-w-7xl">
-        <FadeIn className="mb-16 max-w-3xl">
+        <div className="mb-16 grid items-center gap-12 lg:grid-cols-[1.2fr_minmax(0,0.8fr)]">
+        <Reveal direction="left">
           <p className="mb-3 text-sm font-bold uppercase tracking-widest text-emerald-600">
             Why trust it
           </p>
@@ -359,7 +380,21 @@ function Trust() {
             position. These are the commitments the system is built on, and
             they are structural rather than promises.
           </p>
-        </FadeIn>
+        </Reveal>
+          <Reveal direction="scale" delay={120}>
+            <div className="relative">
+              <div className="absolute -inset-4 -z-10 rounded-3xl bg-gradient-to-br from-emerald-100/60 to-blue-100/40 blur-2xl" />
+              <Image
+                src="/img/ledger.svg"
+                alt="A permanent record of every movement"
+                width={480}
+                height={360}
+                className="w-full"
+                unoptimized
+              />
+            </div>
+          </Reveal>
+        </div>
 
         <div className="grid gap-5 md:grid-cols-2">
           {TRUST_POINTS.map((t, i) => (
@@ -610,6 +645,7 @@ function Footer() {
                 <li><a href="#analysis" className="hover:text-gray-700">Analysis</a></li>
                 <li><a href="#platform" className="hover:text-gray-700">Platform</a></li>
                 <li><a href="#trust" className="hover:text-gray-700">Why trust it</a></li>
+                <li><Link href="/about" className="hover:text-gray-700">About</Link></li>
                 <li><a href="#pricing" className="hover:text-gray-700">Pricing</a></li>
               </ul>
             </div>
