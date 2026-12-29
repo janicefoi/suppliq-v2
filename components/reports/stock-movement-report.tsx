@@ -15,6 +15,7 @@ import {
   type StockMovementRow, type ItemOption,
 } from "@/lib/actions/reports";
 import { cn } from "@/lib/utils";
+import { DISPLAY_LOCALE } from "@/lib/format";
 
 // ── Reason config ──────────────────────────────────────────────────────────
 
@@ -66,7 +67,7 @@ function reasonBadge(reason: string, quantity: number) {
 }
 
 function fmtDateTime(iso: string) {
-  return new Date(iso).toLocaleString(undefined, {
+  return new Date(iso).toLocaleString(DISPLAY_LOCALE, {
     day: "2-digit", month: "short", year: "numeric",
     hour: "2-digit", minute: "2-digit",
   });

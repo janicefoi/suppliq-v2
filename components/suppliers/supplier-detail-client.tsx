@@ -19,9 +19,10 @@ import type { SupplierScore } from "@/components/suppliers/supplier-score";
 import type { SupplierDetail, SupplierRow } from "@/lib/actions/suppliers";
 import type { PurchasableItem } from "@/lib/actions/inventory";
 import { cn, formatCurrency } from "@/lib/utils";
+import { DISPLAY_LOCALE } from "@/lib/format";
 
 function fmtDateTime(iso: string) {
-  return new Date(iso).toLocaleString(undefined, {
+  return new Date(iso).toLocaleString(DISPLAY_LOCALE, {
     day: "2-digit",
     month: "short",
     year: "numeric",
@@ -141,7 +142,7 @@ export function SupplierDetailClient({ supplier, role, branches = [], userBranch
             <div className="flex items-center gap-2 text-sm text-slate-600">
               <Calendar className="h-4 w-4 text-slate-400 shrink-0" />
               Added{" "}
-              {new Date(supplier.createdAt).toLocaleDateString(undefined, {
+              {new Date(supplier.createdAt).toLocaleDateString(DISPLAY_LOCALE, {
                 day: "2-digit",
                 month: "short",
                 year: "numeric",

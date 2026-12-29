@@ -16,19 +16,20 @@ import { CustomerDialog } from "@/components/customers/customer-dialog";
 import { RecordPaymentDialog } from "@/components/customers/record-payment-dialog";
 import type { CustomerDetail, CustomerRow } from "@/lib/actions/customers";
 import { cn, formatCurrency } from "@/lib/utils";
+import { DISPLAY_LOCALE } from "@/lib/format";
 
 function fmtDate(iso: string) {
-  return new Date(iso).toLocaleDateString(undefined, { day: "2-digit", month: "short", year: "numeric" });
+  return new Date(iso).toLocaleDateString(DISPLAY_LOCALE, { day: "2-digit", month: "short", year: "numeric" });
 }
 function fmtDateTime(iso: string) {
-  return new Date(iso).toLocaleString(undefined, {
+  return new Date(iso).toLocaleString(DISPLAY_LOCALE, {
     day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit",
   });
 }
 function monthKey(iso: string) { return iso.slice(0, 7); }
 function monthLabel(key: string) {
   const [y, m] = key.split("-");
-  return new Date(Number(y), Number(m) - 1).toLocaleDateString(undefined, { month: "long", year: "numeric" });
+  return new Date(Number(y), Number(m) - 1).toLocaleDateString(DISPLAY_LOCALE, { month: "long", year: "numeric" });
 }
 
 interface Props {
@@ -363,7 +364,7 @@ export function CustomerDetailClient({ customer, role, currency, orgName }: Prop
                   <td style={{ padding: "4px 6px", fontFamily: "monospace" }}>{s.receiptNumber}</td>
                   <td style={{ padding: "4px 6px" }}>{fmtDateTime(s.createdAt)}</td>
                   <td style={{ padding: "4px 6px" }}>{s.saleType}</td>
-                  <td style={{ padding: "4px 6px", textAlign: "right" }}>{Number(s.totalAmount).toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                  <td style={{ padding: "4px 6px", textAlign: "right" }}>{Number(s.totalAmount).toLocaleString(DISPLAY_LOCALE, { minimumFractionDigits: 2 })}</td>
                   <td style={{ padding: "4px 6px" }}>{s.paymentStatus}</td>
                 </tr>
               ))
@@ -371,7 +372,7 @@ export function CustomerDetailClient({ customer, role, currency, orgName }: Prop
             {filteredSales.length > 0 && (
               <tr style={{ borderTop: "1px solid #0f172a", fontWeight: 700 }}>
                 <td colSpan={3} style={{ padding: "4px 6px" }}>Total purchases</td>
-                <td style={{ padding: "4px 6px", textAlign: "right" }}>{periodSpent.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                <td style={{ padding: "4px 6px", textAlign: "right" }}>{periodSpent.toLocaleString(DISPLAY_LOCALE, { minimumFractionDigits: 2 })}</td>
                 <td />
               </tr>
             )}
@@ -396,7 +397,7 @@ export function CustomerDetailClient({ customer, role, currency, orgName }: Prop
               filteredPayments.map((p) => (
                 <tr key={p.id} style={{ borderBottom: "1px solid #f1f5f9" }}>
                   <td style={{ padding: "4px 6px" }}>{fmtDateTime(p.createdAt)}</td>
-                  <td style={{ padding: "4px 6px", textAlign: "right" }}>{Number(p.amount).toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                  <td style={{ padding: "4px 6px", textAlign: "right" }}>{Number(p.amount).toLocaleString(DISPLAY_LOCALE, { minimumFractionDigits: 2 })}</td>
                   <td style={{ padding: "4px 6px" }}>{p.notes ?? "-"}</td>
                   <td style={{ padding: "4px 6px" }}>{p.recordedBy.name}</td>
                 </tr>
@@ -409,15 +410,15 @@ export function CustomerDetailClient({ customer, role, currency, orgName }: Prop
         <div style={{ borderTop: "2px solid #0f172a", paddingTop: 10, marginTop: 8 }}>
           <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, marginBottom: 4 }}>
             <span>Total purchases ({printPeriodLabel})</span>
-            <strong>{currency} {periodSpent.toLocaleString(undefined, { minimumFractionDigits: 2 })}</strong>
+            <strong>{currency} {periodSpent.toLocaleString(DISPLAY_LOCALE, { minimumFractionDigits: 2 })}</strong>
           </div>
           <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, marginBottom: 4 }}>
             <span>Total payments ({printPeriodLabel})</span>
-            <strong>{currency} {periodPaid.toLocaleString(undefined, { minimumFractionDigits: 2 })}</strong>
+            <strong>{currency} {periodPaid.toLocaleString(DISPLAY_LOCALE, { minimumFractionDigits: 2 })}</strong>
           </div>
           <div style={{ display: "flex", justifyContent: "space-between", fontSize: 14, fontWeight: 700, borderTop: "1px solid #0f172a", paddingTop: 6, marginTop: 6 }}>
             <span>Outstanding balance</span>
-            <span style={{ color: hasCredit ? "#dc2626" : "#16a34a" }}>{currency} {balance.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+            <span style={{ color: hasCredit ? "#dc2626" : "#16a34a" }}>{currency} {balance.toLocaleString(DISPLAY_LOCALE, { minimumFractionDigits: 2 })}</span>
           </div>
         </div>
 

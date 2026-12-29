@@ -16,7 +16,8 @@ export default async function AuditLogPage() {
       <div>
         <h1 className="text-2xl font-bold text-slate-900">Audit Log</h1>
         <p className="text-sm text-slate-500 mt-0.5">
-          Track all credit payment recordings and inventory stock-in entries
+          Who did what, and when. Sales, voids, price changes, stock adjustments
+          and sign-ins, alongside customer payments and stock movements
         </p>
       </div>
       <AuditLogClient data={data} currency={session?.user?.currency ?? "EUR"} />

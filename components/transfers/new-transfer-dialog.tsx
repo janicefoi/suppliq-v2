@@ -18,6 +18,7 @@ import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { createTransfer, getItemsForBranch } from "@/lib/actions/transfers";
 import type { TransferInput, BranchItem } from "@/lib/actions/transfers";
+import { DISPLAY_LOCALE } from "@/lib/format";
 
 // Client-side schema mirrors server schema
 const TransferSchema = z.object({
@@ -318,7 +319,7 @@ export function NewTransferDialog({
                     ({fields.length} line{fields.length !== 1 ? "s" : ""})
                   </span>
                 </span>
-                <span className="text-base font-bold tabular-nums text-slate-800">{totalQty.toLocaleString()}</span>
+                <span className="text-base font-bold tabular-nums text-slate-800">{totalQty.toLocaleString(DISPLAY_LOCALE)}</span>
               </div>
             </>
           )}

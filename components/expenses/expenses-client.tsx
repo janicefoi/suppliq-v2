@@ -15,6 +15,7 @@ import type { ExpenseRow, ExpenseStats } from "@/lib/actions/expenses";
 type Branch = { id: string; name: string };
 
 import { formatCurrency } from "@/lib/utils";
+import { DISPLAY_LOCALE } from "@/lib/format";
 
 interface ExpensesClientProps {
   expenses: ExpenseRow[];
@@ -26,7 +27,7 @@ interface ExpensesClientProps {
 }
 
 function fmtDate(iso: string) {
-  return new Date(iso).toLocaleDateString(undefined, {
+  return new Date(iso).toLocaleDateString(DISPLAY_LOCALE, {
     day: "2-digit", month: "short", year: "numeric",
   });
 }
@@ -127,9 +128,9 @@ export function ExpensesClient({
       {/* Stats row */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {[
-          { label: "Total expenses",      value: stats.totalExpenses.toLocaleString() },
+          { label: "Total expenses",      value: stats.totalExpenses.toLocaleString(DISPLAY_LOCALE) },
           { label: "Total amount",        value: formatCurrency(stats.totalAmount, currency) },
-          { label: "This month",          value: stats.thisMonthExpenses.toLocaleString() },
+          { label: "This month",          value: stats.thisMonthExpenses.toLocaleString(DISPLAY_LOCALE) },
           { label: "This month amount",   value: formatCurrency(stats.thisMonthAmount, currency) },
         ].map(({ label, value }) => (
           <div key={label} className="rounded-xl border border-slate-200 bg-white px-4 py-4">

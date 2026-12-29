@@ -5,6 +5,7 @@ import { z } from "zod";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import { ItemSchema, type ItemFormValues } from "@/lib/validations/inventory";
+import { recordAudit } from "@/lib/audit";
 
 // ── Auth guards - return the user on success, error object on failure ──────
 
@@ -410,7 +411,12 @@ export async function updateItem(id: string, data: ItemFormValues): Promise<Acti
   }
 
   // Verify item belongs to this org
-  const existing = await db.item.findUnique({ where: { id }, select: { organizationId: true } });
+  // Selling and cost price are read so a price change can be recorded with
+  // its old value. Reading only organizationId made that impossible.
+  const existing = await db.item.findUnique({
+    where: { id },
+    select: { organizationId: true, name: true, sku: true, retailPrice: true, wholesalePrice: true },
+  });
   if (!existing || existing.organizationId !== orgId) {
     return { success: false, error: "Item not found." };
   }
@@ -444,6 +450,31 @@ export async function updateItem(id: string, data: ItemFormValues): Promise<Acti
       });
     }
 
+    // Price moves are called out by name. "Item updated" is useless to someone
+    // asking why a product sold for less than it should have last Tuesday.
+    const priceChanges: Record<string, { from: number; to: number }> = {};
+    const before = { retailPrice: Number(existing.retailPrice), wholesalePrice: Number(existing.wholesalePrice) };
+    const after = { retailPrice: Number(parsed.data.retailPrice), wholesalePrice: Number(parsed.data.wholesalePrice) };
+    for (const field of ["retailPrice", "wholesalePrice"] as const) {
+      if (Number.isFinite(after[field]) && after[field] !== before[field]) {
+        priceChanges[field] = { from: before[field], to: after[field] };
+      }
+    }
+
+    const changed = Object.keys(priceChanges);
+    await recordAudit({
+      organizationId: orgId,
+      userId: adminResult.id,
+      action: "UPDATE",
+      entity: "Item",
+      entityId: id,
+      description: changed.length
+        ? `Price changed on ${existing.name} (${existing.sku}): ` +
+          changed.map((f) => `${f} ${priceChanges[f].from} to ${priceChanges[f].to}`).join(", ")
+        : `Updated ${existing.name} (${existing.sku})`,
+      metadata: changed.length ? { priceChanges } : { sku: existing.sku },
+    });
+
     revalidatePath("/inventory");
     return { success: true };
   } catch (err: unknown) {
@@ -466,7 +497,7 @@ export async function markdownItem(
 
   const existing = await db.item.findUnique({
     where: { id: itemId },
-    select: { organizationId: true },
+    select: { organizationId: true, name: true, sku: true, retailPrice: true },
   });
   if (!existing || existing.organizationId !== orgId) {
     return { success: false, error: "Item not found." };
@@ -475,6 +506,17 @@ export async function markdownItem(
   await db.item.update({
     where: { id: itemId },
     data: { retailPrice: newRetailPrice },
+  });
+
+  const wasPrice = Number(existing.retailPrice);
+  await recordAudit({
+    organizationId: orgId,
+    userId: adminResult.id,
+    action: "UPDATE",
+    entity: "Item",
+    entityId: itemId,
+    description: `Marked down ${existing.name} (${existing.sku}) from ${wasPrice} to ${newRetailPrice}`,
+    metadata: { field: "retailPrice", from: wasPrice, to: newRetailPrice, sku: existing.sku },
   });
 
   revalidatePath("/inventory");
@@ -924,6 +966,16 @@ export async function adjustStock(
           ]
         : []),
     ]);
+
+    await recordAudit({
+      organizationId: orgId,
+      userId: adminResult.id,
+      action: "UPDATE",
+      entity: "Item",
+      entityId: itemId,
+      description: `Stock adjusted by ${delta > 0 ? "+" : ""}${delta} at ${branchId}. Reason: ${reason.trim()}`,
+      metadata: { delta, branchId, reason: reason.trim() },
+    });
 
     revalidatePath("/inventory");
     return { success: true, delta };

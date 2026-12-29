@@ -11,9 +11,10 @@ import { CsvImportDialog } from "@/components/ui/csv-import-dialog";
 import { toggleBranchActive, importBranches } from "@/lib/actions/branches";
 import type { BranchRow } from "@/lib/actions/branches";
 import { cn } from "@/lib/utils";
+import { DISPLAY_LOCALE } from "@/lib/format";
 
 function fmtDate(iso: string) {
-  return new Date(iso).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+  return new Date(iso).toLocaleDateString(DISPLAY_LOCALE, { day: "2-digit", month: "short", year: "numeric" });
 }
 
 interface Props { branches: BranchRow[] }

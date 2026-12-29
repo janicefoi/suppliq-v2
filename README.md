@@ -66,7 +66,6 @@ flowchart TB
     DB[("PostgreSQL · Neon")]
     CL["Claude API<br/>narrative reasoning"]
     ST["Stripe"]
-    CR["Vercel Cron · daily"]
 
     B --> MW --> RSC
     RSC -->|"reads and writes"| DB
@@ -74,7 +73,6 @@ flowchart TB
     OPT & FC & AN & INT -->|"read · write forecasts"| DB
     OPT & FC & AN & INT -.->|"explanations only"| CL
     ST -->|"webhook"| RSC
-    CR -->|"refresh demo · run forecasts"| RSC
 ```
 
 **The Next.js app owns every business write.** The Python service reads the same Postgres directly and writes only to the `forecasts` table. That keeps the ownership boundary unambiguous and avoids building a synchronisation layer that would then have to be kept correct forever.
@@ -279,9 +277,6 @@ The choices that shaped the codebase, and the reasoning behind them.
 | `doctor` | Checks environment variables, database reachability, whether the schema is applied, and whether the demo account is intact. Runs against local or, given a remote URL, production. |
 | `db:push-prod` | Applies the schema to a remote database without editing `.env`, normalising the shell-quoting artefacts that otherwise surface as an opaque Prisma `P1013`. |
 | `db:seed-prod` | Runs all five seed scripts in dependency order against an explicitly named remote database. Refuses to run against localhost. |
-| `db:shift-dates` | Rolls the seeded demo history forward so it always ends today. Idempotent and transactional. |
-
-**The demo keeps itself current.** Seeded data goes stale the moment it stops being reseeded, and a demo showing no sales for three days is worse than no demo. A daily cron rolls the entire sales history forward so the newest sale always lands on today, then triggers a forecast run. Whoever opens the link sees live figures, whatever day they arrive.
 
 ---
 

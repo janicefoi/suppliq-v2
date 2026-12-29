@@ -146,7 +146,7 @@ export default function SignupPage() {
 
         {/* Logo */}
         <div className="flex flex-col items-center mb-8 gap-3">
-          <Logo iconSize={24} textSize="text-2xl" />
+          <Logo textSize="text-2xl" />
           <p className="text-sm text-slate-500">Create your organization account</p>
         </div>
 

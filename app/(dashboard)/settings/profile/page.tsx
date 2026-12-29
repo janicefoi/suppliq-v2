@@ -5,6 +5,7 @@ import { ProfileForm } from "@/components/settings/profile-form";
 import { PasswordForm } from "@/components/settings/password-form";
 import { Badge } from "@/components/ui/badge";
 import { ROLE_LABELS } from "@/components/layout/nav-items";
+import { DISPLAY_LOCALE } from "@/lib/format";
 
 export default async function ProfileSettingsPage() {
   const session = await auth();
@@ -14,7 +15,7 @@ export default async function ProfileSettingsPage() {
   if (!profile) redirect("/login");
 
   const roleLabel = ROLE_LABELS[profile.role] ?? profile.role;
-  const memberSince = new Date(profile.createdAt).toLocaleDateString("en-GB", {
+  const memberSince = new Date(profile.createdAt).toLocaleDateString(DISPLAY_LOCALE, {
     day: "2-digit", month: "long", year: "numeric",
   });
 

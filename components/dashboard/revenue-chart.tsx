@@ -5,6 +5,7 @@ import {
   ResponsiveContainer, CartesianGrid, Cell,
 } from "recharts";
 import type { DailyRevenue } from "@/lib/actions/dashboard";
+import { DISPLAY_LOCALE } from "@/lib/format";
 
 // Test the magnitude, not the signed value: a negative day (net voids) would
 // otherwise fall through to the raw number ("-20000") and overflow the axis,
@@ -27,7 +28,7 @@ function CustomTooltip({ active, payload, label, currency }: { active?: boolean;
 }
 
 export function RevenueChart({ data, currency }: { data: DailyRevenue[]; currency: string }) {
-  const today = new Date().toLocaleDateString(undefined, { weekday: "short", day: "2-digit" })
+  const today = new Date().toLocaleDateString(DISPLAY_LOCALE, { weekday: "short", day: "2-digit" })
     .replace(",", "").trim();
   const maxRevenue = Math.max(...data.map((d) => d.revenue), 1);
 

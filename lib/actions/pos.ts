@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { CompleteSaleSchema, type CompleteSaleInput } from "@/lib/validations/pos";
 import { VAT_EXTRACT } from "@/lib/constants/tax";
 import { sendLowStockAlert, type LowStockEmailItem } from "@/lib/email";
+import { recordAudit } from "@/lib/audit";
 
 // ── Receipt number: RCP-YYYYMMDD-XXXX (org-scoped) ────────────────────────
 
@@ -317,6 +318,22 @@ export async function completeSale(
         await sendLowStockAlert(emails, org?.name ?? "Your organisation", newlyLowItems);
       }).catch(() => {});
     }
+
+    await recordAudit({
+      organizationId: session.user.organizationId,
+      userId: session.user.id,
+      action: "CREATE",
+      entity: "Sale",
+      entityId: sale.id,
+      description: `Sale ${sale.receiptNumber} for ${Number(sale.totalAmount)} (${sale.items.length} line${sale.items.length === 1 ? "" : "s"})`,
+      metadata: {
+        receiptNumber: sale.receiptNumber,
+        amount: Number(sale.totalAmount),
+        lines: sale.items.length,
+        saleType: sale.saleType,
+        paymentStatus: sale.paymentStatus,
+      },
+    });
 
     return { success: true, sale: JSON.parse(JSON.stringify(sale)) };
   } catch (err) {

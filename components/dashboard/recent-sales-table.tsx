@@ -10,9 +10,10 @@ import { Button } from "@/components/ui/button";
 import { VoidReceiptDialog } from "@/components/sales/void-receipt-dialog";
 import type { RecentSale } from "@/lib/actions/dashboard";
 import { cn, formatCurrency } from "@/lib/utils";
+import { DISPLAY_LOCALE } from "@/lib/format";
 
 function fmtTime(iso: string) {
-  return new Date(iso).toLocaleTimeString(undefined, {
+  return new Date(iso).toLocaleTimeString(DISPLAY_LOCALE, {
     hour: "2-digit",
     minute: "2-digit",
   });

@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { markInvoicePaid } from "@/lib/actions/purchases";
 import { formatCurrency } from "@/lib/utils";
 import type { PayableRow } from "@/lib/actions/purchases";
+import { DISPLAY_LOCALE } from "@/lib/format";
 
 interface PayablesPanelProps {
   payables: PayableRow[];
@@ -15,7 +16,7 @@ interface PayablesPanelProps {
 }
 
 function fmtDate(iso: string) {
-  return new Date(iso).toLocaleDateString(undefined, { day: "2-digit", month: "short", year: "numeric" });
+  return new Date(iso).toLocaleDateString(DISPLAY_LOCALE, { day: "2-digit", month: "short", year: "numeric" });
 }
 
 function InvoiceStatusBadge({ status }: { status: string }) {

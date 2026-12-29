@@ -138,7 +138,7 @@ function SidebarContent({
     <div className="flex flex-col h-full">
       {/* Logo */}
       <div className="px-5 py-6">
-        <Logo iconSize={20} textSize="text-[19px]" variant="dark" />
+        <Logo textSize="text-[19px]" variant="dark" />
       </div>
 
       <Separator className="bg-[hsl(var(--sidebar-border))]" />

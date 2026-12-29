@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Sparkles, TrendingUp, AlertTriangle, Wallet } from "lucide-react";
+import { DISPLAY_LOCALE } from "@/lib/format";
 
 const BARS = [40,65,45,80,55,90,70,85,60,95,75,88,65,100,78,92,68,84,72,96,80,88,74,90,82,95,86,98,88,100];
 
@@ -165,7 +166,7 @@ function CountUp({ to, run, instant }: { to: number; run: boolean; instant: bool
     return () => clearInterval(id);
   }, [run, to, instant]);
 
-  return <>{n.toLocaleString("en-GB")}</>;
+  return <>{n.toLocaleString(DISPLAY_LOCALE)}</>;
 }
 
 function useReducedMotion() {

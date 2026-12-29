@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { NewTransferDialog } from "@/components/transfers/new-transfer-dialog";
 import type { TransferRow, TransferStats } from "@/lib/actions/transfers";
+import { DISPLAY_LOCALE } from "@/lib/format";
 
 type Branch = { id: string; name: string };
 
@@ -19,7 +20,7 @@ interface TransfersClientProps {
 }
 
 function fmtDate(iso: string) {
-  return new Date(iso).toLocaleDateString(undefined, {
+  return new Date(iso).toLocaleDateString(DISPLAY_LOCALE, {
     day: "2-digit",
     month: "short",
     year: "numeric",
@@ -113,10 +114,10 @@ export function TransfersClient({
       {/* Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {[
-          { label: "Total transfers",       value: stats.totalTransfers.toLocaleString() },
-          { label: "Total units moved",     value: stats.totalItemsMoved.toLocaleString() },
-          { label: "This month",            value: stats.thisMonthTransfers.toLocaleString() },
-          { label: "Units this month",      value: stats.thisMonthItemsMoved.toLocaleString() },
+          { label: "Total transfers",       value: stats.totalTransfers.toLocaleString(DISPLAY_LOCALE) },
+          { label: "Total units moved",     value: stats.totalItemsMoved.toLocaleString(DISPLAY_LOCALE) },
+          { label: "This month",            value: stats.thisMonthTransfers.toLocaleString(DISPLAY_LOCALE) },
+          { label: "Units this month",      value: stats.thisMonthItemsMoved.toLocaleString(DISPLAY_LOCALE) },
         ].map(({ label, value }) => (
           <div key={label} className="rounded-xl border border-slate-200 bg-white px-4 py-4">
             <p className="text-xs text-slate-500 mb-1">{label}</p>
@@ -194,7 +195,7 @@ export function TransfersClient({
                         <td className="px-4 py-3 font-medium text-slate-800">{t.fromBranch.name}</td>
                         <td className="px-4 py-3 text-slate-800">{t.toBranch.name}</td>
                         <td className="px-4 py-3 text-right tabular-nums text-slate-600">{t.lineCount}</td>
-                        <td className="px-4 py-3 text-right tabular-nums font-semibold text-slate-800">{t.totalQty.toLocaleString()}</td>
+                        <td className="px-4 py-3 text-right tabular-nums font-semibold text-slate-800">{t.totalQty.toLocaleString(DISPLAY_LOCALE)}</td>
                         <td className="px-4 py-3 text-slate-600 whitespace-nowrap text-xs">{fmtDate(t.createdAt)}</td>
                         <td className="px-4 py-3 text-slate-600">{t.createdBy.name}</td>
                         <td className="px-4 py-3">
