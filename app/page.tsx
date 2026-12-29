@@ -9,22 +9,18 @@ import {
   LayoutDashboard,
   Package,
   ShoppingCart,
-  Sparkles,
-  TrendingUp,
   Users,
   Zap,
   ArrowRight,
-  ScanSearch,
-  Banknote,
-  Newspaper,
-  Layers,
-  TrendingDown,
   ShieldAlert,
   Lock,
   FileCheck,
   Activity,
 } from "lucide-react";
 import { FadeIn } from "@/components/landing/fade-in";
+import { HeroDashboard } from "@/components/landing/hero-dashboard";
+import { AnalysisShowcase } from "@/components/landing/analysis-showcase";
+import { SpotlightCard } from "@/components/landing/spotlight-card";
 
 export const metadata = {
   title: "Suppliq: operations software for multi-branch retail and wholesale",
@@ -43,12 +39,47 @@ export default async function LandingPage() {
           from { opacity: 0; transform: translateY(28px); }
           to   { opacity: 1; transform: translateY(0); }
         }
+        @keyframes auroraA {
+          0%,100% { transform: translate(-50%, -33%) scale(1); }
+          50%     { transform: translate(-42%, -28%) scale(1.15); }
+        }
+        @keyframes auroraB {
+          0%,100% { transform: translate(-50%, -50%) scale(1.05); opacity: .55; }
+          50%     { transform: translate(-58%, -44%) scale(0.9);  opacity: .85; }
+        }
+        @keyframes panelIn {
+          from { opacity: 0; transform: translateY(10px); }
+          to   { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes shimmer {
+          0%   { background-position: 0% 50%; }
+          100% { background-position: 200% 50%; }
+        }
         .anim-1 { animation: fadeSlideUp 0.7s ease-out 0.05s both; }
         .anim-2 { animation: fadeSlideUp 0.7s ease-out 0.2s  both; }
         .anim-3 { animation: fadeSlideUp 0.7s ease-out 0.35s both; }
         .anim-4 { animation: fadeSlideUp 0.7s ease-out 0.5s  both; }
         .anim-5 { animation: fadeSlideUp 0.7s ease-out 0.65s both; }
         .anim-6 { animation: fadeSlideUp 0.7s ease-out 0.85s both; }
+        .aurora-a { animation: auroraA 16s ease-in-out infinite; }
+        .aurora-b { animation: auroraB 20s ease-in-out infinite; }
+        .headline-sheen {
+          /* background-image, not the background shorthand: the shorthand
+             resets background-clip, which wipes the bg-clip-text utility and
+             paints the headline as a solid block instead of gradient text.
+             NB: no apostrophes in here. Inline style content is escaped on the
+             server and not on the client, so one character is enough to break
+             hydration for the whole page. */
+          background-image: linear-gradient(100deg, #a78bfa 10%, #60a5fa 30%, #c4b5fd 50%, #60a5fa 70%, #a78bfa 90%);
+          background-size: 200% auto;
+          -webkit-background-clip: text;
+          background-clip: text;
+          color: transparent;
+          animation: shimmer 7s linear infinite;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .aurora-a, .aurora-b, .headline-sheen { animation: none; }
+        }
       `}</style>
       <div className="min-h-screen bg-white text-gray-900 antialiased">
         <Navbar />
@@ -124,7 +155,8 @@ function Hero() {
       }}
     >
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute left-1/2 top-0 h-[600px] w-[900px] -translate-x-1/2 -translate-y-1/3 rounded-full bg-blue-600/10 blur-3xl" />
+        <div className="aurora-a absolute left-1/2 top-0 h-[600px] w-[900px] rounded-full bg-blue-600/12 blur-3xl" />
+        <div className="aurora-b absolute left-1/3 top-1/3 h-[420px] w-[620px] rounded-full bg-violet-600/12 blur-3xl" />
       </div>
 
       <div className="relative mx-auto max-w-4xl text-center">
@@ -135,7 +167,7 @@ function Hero() {
 
         <h1 className="anim-2 mb-6 text-5xl font-bold leading-[1.08] tracking-tight text-white md:text-7xl">
           Run every branch{" "}
-          <span className="bg-gradient-to-r from-violet-400 to-blue-400 bg-clip-text text-transparent">
+          <span className="headline-sheen bg-clip-text text-transparent">
             without losing the thread.
           </span>
         </h1>
@@ -169,127 +201,12 @@ function Hero() {
         </p>
       </div>
 
-      {/* Dashboard preview */}
-      <div className="anim-6 relative mx-auto mt-16 max-w-5xl">
-        <div className="absolute -bottom-8 left-1/2 h-28 w-3/4 -translate-x-1/2 rounded-full bg-blue-500/15 blur-3xl" />
-
-        <div className="relative overflow-hidden rounded-2xl border border-white/10 shadow-2xl shadow-black/60">
-          <div className="flex items-center gap-1.5 border-b border-white/10 bg-white/[0.04] px-4 py-3">
-            <div className="h-3 w-3 rounded-full bg-red-400/60" />
-            <div className="h-3 w-3 rounded-full bg-yellow-400/60" />
-            <div className="h-3 w-3 rounded-full bg-green-400/60" />
-            <span className="ml-3 text-xs text-white/25">app.suppliq.com/dashboard</span>
-          </div>
-
-          <div className="bg-slate-900/95 p-6">
-            <div className="mb-6 grid grid-cols-2 gap-4 md:grid-cols-4">
-              {[
-                { label: "Revenue (30d)", value: "€84,230", change: "+12.4%", color: "text-emerald-400" },
-                { label: "Active Items", value: "1,284", change: "+3 today", color: "text-blue-400" },
-                { label: "Low Stock", value: "23", change: "needs action", color: "text-red-400" },
-                { label: "Pending POs", value: "12", change: "€23,400 value", color: "text-amber-400" },
-              ].map((s) => (
-                <div key={s.label} className="rounded-xl border border-white/5 bg-white/[0.03] p-4">
-                  <p className="mb-1 text-xs text-white/35">{s.label}</p>
-                  <p className="text-xl font-bold text-white">{s.value}</p>
-                  <p className={`mt-0.5 text-xs ${s.color}`}>{s.change}</p>
-                </div>
-              ))}
-            </div>
-
-            <div className="rounded-xl border border-white/5 bg-white/[0.03] p-5">
-              <div className="mb-4 flex items-center justify-between">
-                <p className="text-sm font-semibold text-white/70">Revenue, last 30 days</p>
-                <span className="rounded-md bg-violet-500/15 px-2 py-1 text-[11px] font-medium text-violet-300">
-                  Analysis active
-                </span>
-              </div>
-              <div className="flex h-28 items-end gap-1">
-                {[40,65,45,80,55,90,70,85,60,95,75,88,65,100,78,92,68,84,72,96,80,88,74,90,82,95,86,98,88,100].map(
-                  (h, i) => (
-                    <div
-                      key={i}
-                      className="flex-1 rounded-t-sm"
-                      style={{
-                        height: `${h}%`,
-                        background: `rgba(59,130,246,${0.25 + (h / 100) * 0.55})`,
-                      }}
-                    />
-                  )
-                )}
-              </div>
-              <div className="mt-5 space-y-2 border-t border-white/5 pt-4">
-                {[
-                  ["CAT6 cable: 14 days of cover left, order 240", "text-amber-400"],
-                  ["CAT6 demand up 240% against its eight-week average", "text-violet-400"],
-                  ["42 units of HDMI-2M holding €3,100 beyond useful cover", "text-blue-400"],
-                ].map(([text, color]) => (
-                  <p key={text} className={`flex items-center gap-2 text-xs ${color}`}>
-                    <Sparkles className="h-3 w-3 shrink-0" />
-                    {text}
-                  </p>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+      <HeroDashboard />
     </section>
   );
 }
 
 // ── Analysis ───────────────────────────────────────────────────────────────
-
-const ANALYSES = [
-  {
-    icon: TrendingUp,
-    iconBg: "bg-violet-600 text-white",
-    tag: "Replenishment",
-    title: "Order the right quantity, early enough to matter",
-    description:
-      "Reorder points and order quantities worked out per product and per branch from real demand, not a flat minimum someone set once. Each alert carries the days of cover you have left, the quantity to order, and the reasoning behind it.",
-  },
-  {
-    icon: TrendingDown,
-    iconBg: "bg-amber-600 text-white",
-    tag: "Working capital",
-    title: "Find the money sitting still",
-    description:
-      "Stock that has run past any useful level of cover is identified and priced, so excess inventory becomes a number you can act on rather than a feeling. Comes with markdown and branch-transfer options for clearing it.",
-  },
-  {
-    icon: ScanSearch,
-    iconBg: "bg-red-600 text-white",
-    tag: "Irregularities",
-    title: "See the week it happens, not at month end",
-    description:
-      "Stock leaving without a sale behind it, expenses well outside their run rate, demand that breaks sharply from pattern. Each one is scored for severity and explained, while the trail is still warm enough to follow.",
-  },
-  {
-    icon: Banknote,
-    iconBg: "bg-teal-600 text-white",
-    tag: "Cash position",
-    title: "Thirty days of visibility",
-    description:
-      "A daily projection built from forecast demand, purchase commitments already made, and your actual expense run rate. Enough warning to move a payment, chase a debtor, or hold an order.",
-  },
-  {
-    icon: Layers,
-    iconBg: "bg-indigo-600 text-white",
-    tag: "Range performance",
-    title: "Know which lines earn their shelf",
-    description:
-      "Every product ranked on what it contributes to revenue and how steadily it sells. The combination tells you where tight replenishment pays for itself and where it is effort spent on nothing.",
-  },
-  {
-    icon: Newspaper,
-    iconBg: "bg-blue-600 text-white",
-    tag: "Weekly briefing",
-    title: "One read, Monday morning",
-    description:
-      "A written summary of what moved, what is at risk, which supplier needs watching, and the single thing most worth doing this week. Written for an owner, not a report you have to interpret.",
-  },
-];
 
 function Intelligence() {
   return (
@@ -310,26 +227,7 @@ function Intelligence() {
           </p>
         </FadeIn>
 
-        <div className="grid gap-5 md:grid-cols-2">
-          {ANALYSES.map((c, i) => (
-            <FadeIn key={c.tag} delay={(i % 2) * 70}>
-              <div className="h-full rounded-2xl border border-gray-200/70 bg-white p-7 transition-all hover:border-gray-300 hover:shadow-lg">
-                <div className="mb-5 flex items-center gap-3">
-                  <div className={`flex h-10 w-10 items-center justify-center rounded-xl ${c.iconBg}`}>
-                    <c.icon className="h-5 w-5" />
-                  </div>
-                  <span className="text-xs font-bold uppercase tracking-widest text-gray-400">
-                    {c.tag}
-                  </span>
-                </div>
-                <h3 className="mb-3 text-xl font-bold tracking-tight text-gray-900">
-                  {c.title}
-                </h3>
-                <p className="text-sm leading-relaxed text-gray-500">{c.description}</p>
-              </div>
-            </FadeIn>
-          ))}
-        </div>
+        <AnalysisShowcase />
       </div>
     </section>
   );
@@ -400,12 +298,14 @@ function Platform() {
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {PLATFORM_FEATURES.map((f, i) => (
-            <FadeIn key={f.title} delay={(i % 4) * 55}>
-              <div className="h-full rounded-xl border border-gray-200/70 bg-white p-6 transition-all hover:shadow-md">
-                <f.icon className="mb-4 h-5 w-5 text-blue-600" />
+            <FadeIn key={f.title} delay={(i % 4) * 55} className="h-full">
+              <SpotlightCard className="h-full rounded-xl border border-gray-200/70 bg-white p-6 hover:-translate-y-1 hover:border-blue-200 hover:shadow-lg hover:shadow-blue-500/5">
+                <span className="mb-4 flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 transition-all duration-300 group-hover:scale-110 group-hover:bg-blue-600">
+                  <f.icon className="h-5 w-5 text-blue-600 transition-colors duration-300 group-hover:text-white" />
+                </span>
                 <h3 className="mb-2 font-bold text-gray-900">{f.title}</h3>
                 <p className="text-sm leading-relaxed text-gray-500">{f.description}</p>
-              </div>
+              </SpotlightCard>
             </FadeIn>
           ))}
         </div>
@@ -463,16 +363,19 @@ function Trust() {
 
         <div className="grid gap-5 md:grid-cols-2">
           {TRUST_POINTS.map((t, i) => (
-            <FadeIn key={t.title} delay={(i % 2) * 70}>
-              <div className="flex h-full items-start gap-4 rounded-2xl border border-gray-200/70 bg-white p-7">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gray-900">
+            <FadeIn key={t.title} delay={(i % 2) * 70} className="h-full">
+              <SpotlightCard
+                glow="16,185,129"
+                className="flex h-full items-start gap-4 rounded-2xl border border-gray-200/70 bg-white p-7 hover:-translate-y-1 hover:border-emerald-200 hover:shadow-lg hover:shadow-emerald-500/5"
+              >
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-gray-800 to-gray-950 shadow-sm transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3">
                   <t.icon className="h-5 w-5 text-white" />
                 </div>
                 <div>
                   <h3 className="mb-2 font-bold text-gray-900">{t.title}</h3>
                   <p className="text-sm leading-relaxed text-gray-500">{t.body}</p>
                 </div>
-              </div>
+              </SpotlightCard>
             </FadeIn>
           ))}
         </div>
@@ -565,10 +468,10 @@ function Pricing() {
           {PLANS.map((p, i) => (
             <FadeIn key={p.name} delay={i * 80}>
               <div
-                className={`relative flex h-full flex-col rounded-2xl border p-8 ${
+                className={`relative flex h-full flex-col rounded-2xl border p-8 transition-all duration-300 hover:-translate-y-1.5 ${
                   p.highlighted
-                    ? "border-blue-500 bg-slate-950 shadow-2xl shadow-blue-500/10"
-                    : "border-gray-200 bg-white"
+                    ? "border-blue-500 bg-slate-950 shadow-2xl shadow-blue-500/20 hover:shadow-blue-500/40 lg:-translate-y-2 lg:hover:-translate-y-3.5"
+                    : "border-gray-200 bg-white hover:border-gray-300 hover:shadow-xl"
                 }`}
               >
                 {p.badge && (
@@ -644,7 +547,10 @@ function CtaBanner() {
         backgroundSize: "32px 32px",
       }}
     >
-      <div className="pointer-events-none absolute left-1/2 top-1/2 h-[400px] w-[700px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-blue-600/10 blur-3xl" />
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div className="aurora-b absolute left-1/2 top-1/2 h-[400px] w-[700px] rounded-full bg-blue-600/14 blur-3xl" />
+        <div className="aurora-a absolute left-1/2 top-1/2 h-[320px] w-[520px] rounded-full bg-violet-600/10 blur-3xl" />
+      </div>
 
       <FadeIn className="relative mx-auto max-w-3xl text-center">
         <h2 className="mb-5 text-4xl font-bold tracking-tight text-white md:text-5xl">
